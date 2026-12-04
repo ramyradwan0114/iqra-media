@@ -1,5 +1,41 @@
 [
  {
+  "id": "seas",
+  "title": "مرج البحرين",
+  "icon": "🌊",
+  "surah": 55,
+  "ayah": 19,
+  "ref": "﴿ الرحمن : ١٩ ﴾",
+  "video": "art-seas-reel.mp4",
+  "thumb": "art-seas.jpg",
+  "date": "2026-12-03",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-seas-reel.mp4",
+   "2": "art-seas-r2-reel.mp4",
+   "9": "art-seas-r9-reel.mp4",
+   "6": "art-seas-r6-reel.mp4"
+  }
+ },
+ {
+  "id": "birds",
+  "title": "الطير صافّات",
+  "icon": "🕊️",
+  "surah": 67,
+  "ayah": 19,
+  "ref": "﴿ الملك : ١٩ ﴾",
+  "video": "art-birds-reel.mp4",
+  "thumb": "art-birds.jpg",
+  "date": "2026-12-03",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-birds-reel.mp4",
+   "2": "art-birds-r2-reel.mp4",
+   "9": "art-birds-r9-reel.mp4",
+   "6": "art-birds-r6-reel.mp4"
+  }
+ },
+ {
   "id": "elephant",
   "title": "الفيل",
   "icon": "🐘",
