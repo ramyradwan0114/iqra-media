@@ -1,5 +1,39 @@
 [
  {
+  "id": "adiyat",
+  "title": "العاديات ضبحًا",
+  "icon": "🐎",
+  "surah": 100,
+  "ayah": 1,
+  "ref": "﴿ العاديات : ١ ﴾",
+  "video": "art-adiyat-reel.mp4",
+  "thumb": "art-adiyat.jpg",
+  "date": "2026-12-10",
+  "videos": {
+   "7": "art-adiyat-reel.mp4",
+   "2": "art-adiyat-r2-reel.mp4",
+   "9": "art-adiyat-r9-reel.mp4",
+   "6": "art-adiyat-r6-reel.mp4"
+  }
+ },
+ {
+  "id": "lulu",
+  "title": "اللؤلؤ والمرجان",
+  "icon": "🐚",
+  "surah": 55,
+  "ayah": 22,
+  "ref": "﴿ الرحمن : ٢٢ ﴾",
+  "video": "art-lulu-reel.mp4",
+  "thumb": "art-lulu.jpg",
+  "date": "2026-12-10",
+  "videos": {
+   "7": "art-lulu-reel.mp4",
+   "2": "art-lulu-r2-reel.mp4",
+   "9": "art-lulu-r9-reel.mp4",
+   "6": "art-lulu-r6-reel.mp4"
+  }
+ },
+ {
   "id": "shams",
   "title": "الشمس وضحاها",
   "icon": "☀️",
