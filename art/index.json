@@ -1,5 +1,40 @@
 [
  {
+  "id": "shams",
+  "title": "الشمس وضحاها",
+  "icon": "☀️",
+  "surah": 91,
+  "ayah": 1,
+  "ref": "﴿ الشمس : ١ ﴾",
+  "video": "art-shams-reel.mp4",
+  "thumb": "art-shams.jpg",
+  "date": "2026-12-10",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-shams-reel.mp4",
+   "2": "art-shams-r2-reel.mp4",
+   "9": "art-shams-r9-reel.mp4",
+   "6": "art-shams-r6-reel.mp4"
+  }
+ },
+ {
+  "id": "tin",
+  "title": "التين والزيتون",
+  "icon": "🫒",
+  "surah": 95,
+  "ayah": 1,
+  "ref": "﴿ التين : ١ ﴾",
+  "video": "art-tin-reel.mp4",
+  "thumb": "art-tin.jpg",
+  "date": "2026-12-10",
+  "videos": {
+   "7": "art-tin-reel.mp4",
+   "2": "art-tin-r2-reel.mp4",
+   "9": "art-tin-r9-reel.mp4",
+   "6": "art-tin-r6-reel.mp4"
+  }
+ },
+ {
   "id": "seas",
   "title": "مرج البحرين",
   "icon": "🌊",
