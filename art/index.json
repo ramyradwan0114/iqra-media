@@ -1,5 +1,38 @@
 [
  {
+  "id": "najm",
+  "title": "النجم والشجر",
+  "icon": "🌳",
+  "surah": 55,
+  "ayah": 6,
+  "ref": "﴿ الرحمن : ٦ ﴾",
+  "video": "art-najm-reel.mp4",
+  "thumb": "art-najm.jpg",
+  "date": "2026-12-19",
+  "videos": {
+   "7": "art-najm-reel.mp4",
+   "2": "art-najm-r2-reel.mp4",
+   "9": "art-najm-r9-reel.mp4"
+  }
+ },
+ {
+  "id": "tariq",
+  "title": "السماء والطارق",
+  "icon": "⭐",
+  "surah": 86,
+  "ayah": 1,
+  "ref": "﴿ الطارق : ١ ﴾",
+  "video": "art-tariq-reel.mp4",
+  "thumb": "art-tariq.jpg",
+  "date": "2026-12-19",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-tariq-reel.mp4",
+   "2": "art-tariq-r2-reel.mp4",
+   "9": "art-tariq-r9-reel.mp4"
+  }
+ },
+ {
   "id": "adiyat",
   "title": "العاديات ضبحًا",
   "icon": "🐎",
