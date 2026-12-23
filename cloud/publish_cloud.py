@@ -8,11 +8,18 @@
 الصندوق (اللاب بيملاه بـ cloud-outbox.py):  outbox/queue.json + outbox/files/<id>.mp4
 السجل (السيرفر بيكتبه):  outbox/sent.json (كل حاجة نزلت فين) + outbox/slots.json (كل نشرة اختارت إيه) + outbox/log.txt
 المفاتيح من GitHub Secrets: META_PAGE_TOKEN, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, DRIVE_FOLDER_ID
+
+٢٣ ديسمبر (رامي: «كل حاجة تنزل لوحدها»):
+    • مواعيد GitHub بتتأخر أو بتقع، فأي تشغيلة من 1 الضهر لـ 11 بالليل بتنزّل كل نشرات النهارده اللي فاتت بالترتيب.
+    • اللي بينزل على كله بيتنقل لـ outbox/evergreen، ولو الصندوق فضي بيتعاد منه واحد في اليوم (نشرة 3) على فيسبوك وإنستجرام،
+      بشرط يكون عدّى عليه 45 يوم.
+    • أي منصة بترفض 3 مرات بنسيبها ونكمّل.
 مبينشرش نفس الحاجة على نفس المنصة مرتين، والإعادة بتكمّل المنصة اللي فشلت بس.
 """
 import datetime as dt
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -33,7 +40,14 @@ IG_ID = "17841450568676145"
 NOW = dt.datetime.now(ZoneInfo("Africa/Cairo"))
 TODAY = NOW.date().isoformat()
 START = "2026-12-21"            # قبلها النشر من اللاب (علشان ما يتنشرش مرتين)
-HOUR_SLOT = {13: "1", 14: "1", 16: "2", 17: "2", 18: "3", 19: "3"}
+SLOT_HOUR = {"1": 13, "2": 16, "3": 18}      # ميعاد كل نشرة بالقاهرة
+LAST_HOUR = 22                               # بعد 10:59 بالليل مفيش نشر
+MAX_TRIES = 3
+GAP = 300                                    # ثواني بين نشرتين متأخرين في نفس التشغيلة
+BUDGET = 25 * 60                             # مانبدأش نشرة جديدة بعد كده (الـ job آخره 45 دقيقة)
+EVER, EVER_DIR = BOX / "evergreen.json", BOX / "evergreen"
+REST_DAYS = 45
+DATED = re.compile("النهارد|النهاردة|بكر[هة]|الجمعة|الأسبوع ده|رمضان|العيد|عيد |عرفة|ذي الحجة")
 
 
 def log(msg):
@@ -132,7 +146,7 @@ PLATFORMS = ("facebook", "instagram", "youtube", "drive")
 
 def pick(slot, queue, sent, slots):
     chosen = slots.get(TODAY, {}).get(slot)
-    if chosen:
+    if chosen and chosen != "-":
         return next((q for q in queue if q["id"] == chosen), None)
     taken = {i for d in slots.values() for i in d.values()}
     todo = [q for q in queue if q["id"] not in taken and not all(sent.get(q["id"], {}).get(p) for p in PLATFORMS)
@@ -146,55 +160,133 @@ def pick(slot, queue, sent, slots):
     return next((q for q in todo if not (q.get("kind") in ("daily", "numbers") and q.get("day") == TODAY)), None)
 
 
-def main():
-    forced = os.environ.get("FORCE_SLOT", "").strip()
-    if not forced and TODAY < START:
-        print(f"السيرفر بيبدأ النشر لوحده من {START} — النهارده اللاب لسه هو اللي بينشر.")
+def pick_evergreen(sent):
+    """إعادة: الأقدم نشرًا، وبشرط عدّى عليه REST_DAYS."""
+    limit = (NOW.date() - dt.timedelta(days=REST_DAYS)).isoformat()
+    pool = [e for e in load(EVER, []) if e["last"] <= limit and (EVER_DIR / f"{e['id']}.mp4").exists()]
+    return min(pool, key=lambda e: e["last"]) if pool else None
+
+
+def keep(item, video):
+    """خلص على كل حاجة: يتنقل لمخزن الإعادة (إلا الكلام المرتبط بيوم معين)."""
+    if DATED.search(item["fb"] + item["ig"]):
+        video.unlink()
         return
-    slot = forced or HOUR_SLOT.get(NOW.hour)
-    if slot not in ("1", "2", "3"):
-        print(f"{NOW:%H:%M} القاهرة — مش ميعاد نشرة.")
-        return
+    EVER_DIR.mkdir(exist_ok=True)
+    video.replace(EVER_DIR / video.name)
+    ever = [e for e in load(EVER, []) if e["id"] != item["id"]]
+    ever.append({k: item.get(k, "") for k in ("id", "topic", "fb", "ig")} | {"last": TODAY})
+    save(EVER, ever)
+
+
+def pending(done, platforms):
+    return [p for p in platforms if not done.get(p) and done.get("tries", {}).get(p, 0) < MAX_TRIES]
+
+
+def run_slot(slot, meta, google):
+    """ينشر نشرة واحدة. بيرجّع (اشتغل؟, المنصات اللي فشلت)."""
     queue, sent, slots = load(QUEUE, []), load(SENT, {}), load(SLOTS, {})
-    item = pick(slot, queue, sent, slots)
+    chosen = slots.get(TODAY, {}).get(slot, "")
+    again = None
+    if chosen.startswith("again:"):
+        again = next((e for e in load(EVER, []) if e["id"] == chosen[6:]), None)
+    item = again or (None if chosen.startswith("again:") else pick(slot, queue, sent, slots))
+    if not item and not chosen and slot == "3":
+        item = again = pick_evergreen(sent)
     if not item:
-        log(f"نشرة {slot}: الصندوق فاضي — مفيش حاجة جاهزة (اللاب لازم يفتح علشان يملاه)")
-        return
-    slots.setdefault(TODAY, {})[slot] = item["id"]
+        if not chosen:
+            log(f"نشرة {slot}: الصندوق فاضي — مفيش حاجة جديدة جاهزة")
+            slots.setdefault(TODAY, {})[slot] = "-"          # علشان السطر ده مايتكررش كل تشغيلة
+            save(SLOTS, slots)
+        return False, []
+    platforms = ("facebook", "instagram") if again else PLATFORMS
+    key = f"{item['id']}@{TODAY}" if again else item["id"]
+    done = sent.setdefault(key, {"topic": item.get("topic", ""), "kind": "again" if again else item.get("kind", "")})
+    todo = pending(done, platforms)
+    if not todo:
+        return False, []
+    slots.setdefault(TODAY, {})[slot] = f"again:{item['id']}" if again else item["id"]
     save(SLOTS, slots)
-    done = sent.setdefault(item["id"], {"topic": item.get("topic", ""), "kind": item.get("kind", "")})
-    rel = f"outbox/files/{item['id']}.mp4"
+    rel = f"outbox/{'evergreen' if again else 'files'}/{item['id']}.mp4"
     video = ROOT / rel
-    log(f"نشرة {slot}: [{item.get('kind')}] {item.get('topic', '')[:70]}")
-    meta = os.environ.get("META_PAGE_TOKEN", "").strip()
-    try:
-        g = google_token()
-    except Exception as e:
-        g = None
-        log(f"  ❌ جوجل (يوتيوب/درايف): الدخول فشل — {str(e)[:200]}")
-    steps = [("facebook", lambda: facebook(meta, video, item["fb"])),
-             ("instagram", lambda: instagram(meta, rel, item["ig"])),
-             ("youtube", lambda: youtube(g, video, item["yt_title"], item["fb"]) if g else (_ for _ in ()).throw(RuntimeError("مفيش دخول جوجل"))),
-             ("drive", lambda: [drive(g, f"{TODAY} ({slot}) - {item['safe']}.mp4", video.read_bytes(), "video/mp4"),
-                                drive(g, f"{TODAY} ({slot}) - {item['safe']}.txt", item["tt_note"].encode("utf-8"), "text/plain")][0]
-                       if g else (_ for _ in ()).throw(RuntimeError("مفيش دخول جوجل")))]
-    for name, fn in steps:
-        if done.get(name):
-            log(f"  ↩ {name} نزل قبل كده")
-            continue
+    if not video.exists():
+        log(f"نشرة {slot}: ❌ الفيديو مش موجود {rel}")
+        return False, []
+    log(f"نشرة {slot}: [{done['kind']}] {item.get('topic', '')[:70]}")
+
+    def g():
+        t = google()
+        if not t:
+            raise RuntimeError("مفيش دخول جوجل")
+        return t
+
+    def to_drive():
+        name = f"{TODAY} ({slot}) - {item['safe']}"
+        i = drive(g(), name + ".mp4", video.read_bytes(), "video/mp4")
+        drive(g(), name + ".txt", item["tt_note"].encode("utf-8"), "text/plain")
+        return i
+
+    steps = {"facebook": lambda: facebook(meta, video, item["fb"]),
+             "instagram": lambda: instagram(meta, rel, item["ig"]),
+             "youtube": lambda: youtube(g(), video, item["yt_title"], item["fb"]),
+             "drive": to_drive}
+    failed = []
+    for name in todo:
         try:
-            done[name] = {"id": fn(), "at": NOW.isoformat(timespec="minutes")}
+            done[name] = {"id": steps[name](), "at": NOW.isoformat(timespec="minutes")}
             done.pop(f"{name}_error", None)
             log(f"  ✅ {name}: {done[name]['id']}")
         except Exception as e:
+            t = done.setdefault("tries", {})
+            t[name] = t.get(name, 0) + 1
             done[f"{name}_error"] = str(e)[:400]
-            log(f"  ❌ {name}: {str(e)[:300]}")
+            failed.append(name)
+            log(f"  ❌ {name} (محاولة {t[name]} من {MAX_TRIES}): {str(e)[:300]}")
         save(SENT, sent)
-    if all(done.get(p) for p in PLATFORMS) and video.exists():
-        video.unlink()                                    # خلص على كل حاجة: نشيل الفيديو من الصندوق
-    failed = [p for p in PLATFORMS if not done.get(p)]
-    if failed:
-        sys.exit(f"فشل: {', '.join(failed)} — هيتعاد في الساعة الجاية")
+    if again:
+        if done.get("facebook") or done.get("instagram"):
+            ever = load(EVER, [])
+            for e in ever:
+                if e["id"] == item["id"]:
+                    e["last"] = TODAY
+            save(EVER, ever)
+    elif all(done.get(p) for p in PLATFORMS) and video.exists():
+        keep(item, video)
+    return True, failed
+
+
+def main():
+    forced = os.environ.get("FORCE_SLOT", "").strip()
+    if forced:
+        due = [forced] if forced in SLOT_HOUR else []
+    elif TODAY < START or NOW.hour > LAST_HOUR:
+        due = []
+    else:
+        due = [s for s, h in SLOT_HOUR.items() if NOW.hour >= h]
+    if not due:
+        print(f"{NOW:%H:%M} القاهرة — مش ميعاد نشرة.")
+        return
+    meta, cache, began = os.environ.get("META_PAGE_TOKEN", "").strip(), {}, time.monotonic()
+
+    def google():
+        if "t" not in cache:
+            try:
+                cache["t"] = google_token()
+            except Exception as e:
+                cache["t"] = None
+                log(f"  ❌ جوجل (يوتيوب/درايف): الدخول فشل — {str(e)[:200]}")
+        return cache["t"]
+
+    bad, worked = [], False
+    for slot in due:
+        if time.monotonic() - began > BUDGET:
+            break
+        if worked:
+            time.sleep(GAP)
+        worked, failed = run_slot(slot, meta, google)
+        bad += [f"{slot}/{p}" for p in failed]
+    if bad:
+        sys.exit(f"فشل: {', '.join(bad)} — هيتعاد في التشغيلة الجاية")
 
 
 if __name__ == "__main__":
