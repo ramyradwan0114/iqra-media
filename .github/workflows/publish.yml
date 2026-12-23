@@ -1,8 +1,10 @@
 # نشر اقرأ من سيرفر GitHub — كل ساعة، والسكريبت بيقرر النشرة حسب ساعة القاهرة (1 و4 و6 + إعادة بعد ساعة)
 name: publish
 on:
+  push:
+    paths: ["outbox/queue.json"]
   schedule:
-    - cron: "7 10-17 * * *"        # UTC — بيغطي 1–7 مساءً بتوقيت القاهرة صيف وشتا
+    - cron: "7,27,47 10-20 * * *"        # UTC — بيغطي 1–7 مساءً بتوقيت القاهرة صيف وشتا
   workflow_dispatch:
     inputs:
       slot:
