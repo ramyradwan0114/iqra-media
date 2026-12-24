@@ -1,5 +1,22 @@
 [
  {
+  "id": "layl",
+  "title": "الليل",
+  "icon": "🌙",
+  "surah": 92,
+  "ayah": 1,
+  "ref": "﴿ الليل : ١ ﴾",
+  "video": "art-layl-reel.mp4",
+  "thumb": "art-layl.jpg",
+  "date": "2026-12-24",
+  "videos": {
+   "7": "art-layl-reel.mp4",
+   "2": "art-layl-r2-reel.mp4",
+   "9": "art-layl-r9-reel.mp4",
+   "6": "art-layl-r6-reel.mp4"
+  }
+ },
+ {
   "id": "samaa",
   "title": "السماء المرفوعة",
   "icon": "🌙",
