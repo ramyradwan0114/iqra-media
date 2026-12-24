@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """«رسومات من القرآن» من السحابة (٢٤ ديسمبر ٢٠٢٦). القواعد في ART.md.
 
-Claude بيكتب factory/art/<name>.py (META + draw() + fx()). نص الآية من ملف Quran.com الكامل اللي في الريبو،
-والمصنع بيقارنه بالـ API وبيجيب صوت وتوقيت الشيوخ الأربعة منه. مفيش نص ديني في ملف الرسمة.
-  python art.py --local <name>    مراجعة بالعين قبل الرفع: صورة + لقطات في factory/preview (من غير صوت ولا نت)
+Claude بيكتب factory/art/<name>.py (META + draw() + fx()). المصنع بيجيب نص الآية
+وصوت وتوقيت الشيوخ الأربعة من Quran.com وقت التشغيل. مفيش نص ديني في ملف الرسمة.
+  python art.py --local <name> --text "<نص الآية من رد Quran.com>"    مراجعة بالعين قبل الرفع: صورة + لقطات في factory/preview (من غير صوت ولا نت)
   من run.py: كل رسمة جديدة «ready» بتترندر وتدخل التطبيق وصندوق النشر.
 """
 import datetime as dt
@@ -33,9 +33,17 @@ def mod(name, path, seed=None):
     return m
 
 
-def quran(key):
-    vs = json.loads((F / "reels" / "_data" / "quran_uthmani_qurancom.json").read_text(encoding="utf-8"))["verses"]
-    return next(v["text_uthmani"] for v in vs if v["verse_key"] == key)
+SOCIAL_ORDER = ("6", "9", "2")      # اللي بينزل على الصفحات بالدور: الحصري، المنشاوي، عبد الباسط (العفاسي في التطبيق بس)
+TEXT = [None]                        # --local: النص من WebFetch
+
+
+def quran(key, D):
+    if TEXT[0]:
+        return TEXT[0]
+    v = D.get(f"https://api.quran.com/api/v4/verses/by_key/{key}?fields=text_uthmani")["verse"]
+    if v["verse_key"] != key:
+        raise RuntimeError("Quran.com رجّع آية تانية")
+    return v["text_uthmani"]
 
 
 def index():
@@ -52,7 +60,7 @@ def prepare(name, D, Reject):
         raise Reject("اسم الرسمة حروف إنجليزي صغيرة وأرقام بس")
     if not re.fullmatch(r"\d{1,3}:\d{1,3}", M["key"]):
         raise Reject("META.key لازم سورة:آية")
-    text = " ".join(quran(M["key"]).replace("\ufeff", "").split())
+    text = " ".join(quran(M["key"], D).replace("\ufeff", "").split())
     s, a = map(int, M["key"].split(":"))
     if any(x["id"] == name or (x["surah"], x["ayah"]) == (s, a) for x in index() if x["id"] != name or not M.get("redo")):
         raise Reject("الرسمة أو الآية دي موجودة في التطبيق قبل كده")
@@ -74,7 +82,8 @@ def prepare(name, D, Reject):
     return MA, M, P, words, s, a
 
 
-def local(name):
+def local(name, text):
+    TEXT[0] = text
     D = mod("daily", F / "daily.py")
     MA, M, P, words, *_ = prepare(name, D, D.Reject)
     MA.build(name, test=False, rid=7)
@@ -91,9 +100,6 @@ def make(name, log):
     D = mod("daily", F / "daily.py")
     MA, M, P, words, s, a = prepare(name, D, D.Reject)
     key = M["key"]
-    api = D.get(f"https://api.quran.com/api/v4/verses/by_key/{key}?fields=text_uthmani&translations=20")["verse"]
-    if api["verse_key"] != key or D.norm(api["text_uthmani"]) != D.norm(P["text"]):
-        raise RuntimeError("نص الآية في الملف مش مطابق لـ Quran.com")
     out = Path(MA.OUT)
     (out / "seg").mkdir(parents=True, exist_ok=True)
     videos = {}
@@ -129,13 +135,15 @@ def make(name, log):
     INDEX.write_text(json.dumps([it] + [x for x in index() if x["id"] != name], ensure_ascii=False, indent=1), encoding="utf-8")
 
     sname, num = D.surahs()[s], str(a).translate(AR)
-    head = f"{P['open']} {M['icon']}\n﴿ {P['text']} ﴾ [{sname} {num}]\nرسومات من القرآن ({str(P['n']).translate(AR)})\n📤 ابعتها لحد محتاج يسمعها\n"
+    order = SOCIAL_ORDER[P["n"] % 3:] + SOCIAL_ORDER[:P["n"] % 3] + ("7",)
+    soc = next(r for r in order if r in videos)
+    head = f"{P['open']} {M['icon']}\n﴿ {P['text']} ﴾ [{sname} {num}]\nرسومات من القرآن ({str(P['n']).translate(AR)})\n🎙️ بصوت الشيخ {D.RECITER[int(soc)]} · Quran Foundation (Quran.com)\n📤 ابعتها لحد محتاج يسمعها\n"
     tags = f"#قرآن #رسومات_من_القرآن #سورة_{sname.replace(' ', '_')} #تلاوة #اقرأ"
     fb = head + "مجاني ومن غير اشتراك ولا إعلانات 🤍\n📖 حمّل «اقرأ» مجانًا: https://iqra-beta.vercel.app/get?s=reel\n🔗 كل صفحاتنا: https://iqra-beta.vercel.app/links\n" + tags
     ig = head + "مجاني ومن غير اشتراك ولا إعلانات 🤍\nالرابط في البايو 📲\n" + tags
     rel = f"social\\art\\{videos['7']}"
     qid = hashlib.sha1(rel.lower().encode("utf-8")).hexdigest()[:12]
-    shutil.copy2(out / videos["7"], BOX / "files" / f"{qid}.mp4")
+    shutil.copy2(out / videos[soc], BOX / "files" / f"{qid}.mp4")
     cqf = BOX / "queue_cloud.json"
     cq = json.loads(cqf.read_text(encoding="utf-8")) if cqf.exists() else []
     title = f"{M['title']} — {sname} {num} | رسومات من القرآن"
@@ -143,8 +151,10 @@ def make(name, log):
         "id": qid, "kind": "art", "day": today, "src": rel, "topic": f"رسومات من القرآن: {M['title']}", "fb": fb, "ig": ig, "yt_title": f"{title} #Shorts"[:100],
         "safe": f"رسومات من القرآن - {M['title']}", "tt_note": f"📱 كابشن تيك توك (انسخه):\n{ig}\n\n────────\n💬 نص قناة الواتساب (انسخه):\n{fb}\n"}]
     cqf.write_text(json.dumps(cq, ensure_ascii=False, indent=1), encoding="utf-8")
-    log(f"   📱 في التطبيق بـ {len(videos)} شيوخ، و📦 في صندوق النشر")
+    log(f"   📱 في التطبيق بـ {len(videos)} شيوخ، و📦 في صندوق النشر بصوت {D.RECITER[int(soc)]}")
 
 
 if __name__ == "__main__":
-    local(sys.argv[sys.argv.index("--local") + 1])
+    if "--text" not in sys.argv:
+        sys.exit('محتاج نص الآية من رد Quran.com:  python3 art.py --local <name> --text "<text_uthmani>"')
+    local(sys.argv[sys.argv.index("--local") + 1], sys.argv[sys.argv.index("--text") + 1])

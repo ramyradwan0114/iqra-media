@@ -4,7 +4,7 @@
 كل أسبوع (من الاتنين): حلقتين «أرقام من القرآن» من reels/_data/طابور_الحلقات.json:
   1) عدّ الجذر من نص Quran.com ومطابقته ببيانات QUL — لو مش مطابق الحلقة بتقف «محتاج مراجعة» ومابتتنشرش
   2) تلاوة + رندر بالشيوخ الأربعة + أصوات الحركة (نفس سكربتات اللاب بالظبط)
-  3) العفاسي ← صندوق النشر (outbox/queue_cloud.json + outbox/files)، والأربعة ← التطبيق (numbers/index.json)
+  3) شيخ بالدور (الحصري/المنشاوي/عبد الباسط) ← صندوق النشر (outbox/queue_cloud.json + outbox/files)، والأربعة ← التطبيق (numbers/index.json)
 مفيش نص ديني مكتوب هنا: الآيات من _data/quran_uthmani_qurancom.json بس.
   python run.py --due    خروج 0 لو فيه شغل، 1 لو مفيش
   python run.py          يعمل الشغل
@@ -127,10 +127,15 @@ def episode(item, ep, nm):
     in_app = bool(old and len(old.get("videos", {})) >= 4)
     out = folder / f"{name}-أنيميشن-ar.mp4"
     base = [sys.executable, str(R / "_scripts" / "أرقام_بالشيوخ.py"), slug]
-    sh(base + ["7"], cwd=R / "_hf")                            # العفاسي — لازم ينجح
-    if not out.exists() or out.stat().st_size < 100000:
+    # اللي بينزل على الصفحات بالدور: الحصري، المنشاوي، عبد الباسط (رامي ٢٤/١٢: مش كله شيخ واحد). العفاسي في التطبيق
+    turn = sum(1 for x in load(QUEUE, {"episodes": []})["episodes"] if x.get("status") == "اتعملت") % 3
+    soc, sheikh = [("6", "محمود خليل الحصري"), ("9", "محمد صديق المنشاوي"), ("2", "عبد الباسط عبد الصمد")][turn]
+    post = folder / f"{name}-أنيميشن-ar-r{soc}.mp4"
+    sh(base + ([soc] if in_app else ["7", soc]), cwd=R / "_hf")
+    if not post.exists() or post.stat().st_size < 100000:
         raise RuntimeError("الرندر ماطلعش فيديو")
-    caps = ep.captions(item, nums)
+    caps = ep.captions(item, nums).replace("المصدر: Quran.com · تلاوة مشاري العفاسي", f"🎙️ بصوت الشيخ {sheikh} · المصدر: Quran Foundation (Quran.com)")
+    caps = caps.replace("الشيخ مشاري العفاسي", f"الشيخ {sheikh}").replace("مشاري العفاسي", sheikh)
     out.with_name(out.stem + "-captions.txt").write_text(caps, encoding="utf-8")
     fb, ig = section(caps, 1), section(caps, 2)
     assert fb and ig, "الكابشن ناقص"
@@ -142,7 +147,7 @@ def episode(item, ep, nm):
     title = f"أرقام من القرآن: {name}"
     if qid not in load(SENT, {}):
         (BOX / "files").mkdir(parents=True, exist_ok=True)
-        shutil.copy2(out, BOX / "files" / f"{qid}.mp4")
+        shutil.copy2(post, BOX / "files" / f"{qid}.mp4")
         q = [x for x in load(CQ, []) if x["id"] != qid]
         q.append({"id": qid, "kind": "numbers", "day": TODAY, "src": rel, "topic": title, "fb": fb, "ig": ig,
                   "yt_title": f"{title} | اقرأ #Shorts", "safe": title.replace(":", " -"),
@@ -262,6 +267,7 @@ def main():
     failed = daily() + drawings()
     if not n:
         sys.exit(1 if failed else 0)
+    mod("dl", F / "daily.py").quran_file()
     ep = mod("ep", R / "_scripts" / "حلقة_اليوم.py")
     nm = mod("nm", F / "data" / "numbers-media.py")
     sent = load(SENT, {})

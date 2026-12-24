@@ -67,6 +67,17 @@ def exact(text, part):
     return None
 
 
+def quran_file():
+    """نص المصحف الكامل للعدّ: بينزل من Quran.com وقت التشغيل ومابيتخزنش في الريبو (شروط Quran Foundation تمنع نشره في ريبو مفتوح)."""
+    p = F / "reels" / "_data" / "quran_uthmani_qurancom.json"
+    if not p.exists():
+        vs = get("https://api.quran.com/api/v4/quran/verses/uthmani")["verses"]
+        if len(vs) != 6236:
+            raise RuntimeError(f"نص القرآن ناقص: {len(vs)} آية")
+        p.write_text(json.dumps({"verses": [{"verse_key": v["verse_key"], "text_uthmani": v["text_uthmani"]} for v in vs]}, ensure_ascii=False), encoding="utf-8")
+    return p
+
+
 def surahs():
     src = (F / "data" / "surahList.js").read_text(encoding="utf-8")
     return {int(i): n for i, n in re.findall(r'\{\s*id:\s*(\d+),\s*name:\s*t\("([^"]+)"\)', src)}
@@ -109,7 +120,7 @@ def source(job, rid):
         num = (str(ay[0]) if len(ay) == 1 else f"{ay[0]}-{ay[-1]}").translate(AR)
         return {"text": " ".join(texts), "ref": f"﴿ {names[su]} : {num} ﴾", "cap_ref": f"[{names[su]} {num}]", "trans": " ".join(trans),
                 "parts": parts, "audio": [p["audio"] for p in parts], "id": "quran:" + ",".join(keys), "surah": su, "ayah": ay[0],
-                "credit": f"النص: Quran.com · تلاوة الشيخ {RECITER[rid]}"}
+                "credit": f"بصوت الشيخ {RECITER[rid]} · النص والتلاوة: Quran Foundation (Quran.com)"}
     if kind == "hisn":
         data = get(f"https://www.hisnmuslim.com/api/ar/{int(s['chapter'])}.json")
         title, items = next(iter(data.items()))
@@ -132,13 +143,13 @@ def source(job, rid):
         full = m.group(1).strip() if m else h["hadeeth"].strip()
         return {"text": cut(full, s.get("part")), "full": full, "ref": f"{h['attribution'].strip()} — {h['grade'].strip()}",
                 "cap_ref": f"[{h['attribution'].strip()} — {h['grade'].strip()}]", "audio": aud, "id": f"hadith:{h['id']}",
-                "credit": f"المصدر: HadeethEnc · تلاوة الشيخ {RECITER[rid]}"}
+                "credit": f"المصدر: HadeethEnc · تلاوة الشيخ {RECITER[rid]}: Quran Foundation (Quran.com)"}
     if kind == "none":                                            # ميزة في التطبيق أو «احفظ معانا»: مفيش نص ديني
         t = job["spec"].get("text", "").strip()
         if not t or re.search("[﴿﴾]", t) or len(re.findall(f"[{HARAKAT}]", t)) > 4:
             raise Reject("source=none: النص لازم يبقى كلام عادي من غير آية ولا دعاء ولا تشكيل")
         return {"text": t, "ref": job["spec"].get("ref", ""), "cap_ref": "", "audio": aud, "id": f"none:{t[:60]}",
-                "credit": f"تلاوة الشيخ {RECITER[rid]}"}
+                "credit": f"تلاوة الشيخ {RECITER[rid]}: Quran Foundation (Quran.com)"}
     raise Reject(f"نوع مصدر مش معروف: {kind}")
 
 

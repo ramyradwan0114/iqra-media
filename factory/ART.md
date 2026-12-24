@@ -20,6 +20,6 @@ def fx(ctx, t, done):     # حركة كل فريم؛ done=None أثناء الر
 تحذيرات من التجربة: أي مساحة شفافة كبيرة في fx بتتحول لمربع باين (استخدم soft_glow بس). وأعلى نقطة تبقى y ≥ 45 علشان ماتلمسش العنوان.
 
 ## المراجعة بالعين (إجباري قبل الرفع)
-`pip install --break-system-packages -q pillow numpy pycairo` وبعدها من فولدر factory: `python3 art.py --local <name>` ← Read لـ preview/art-<name>.jpg و preview/art-<name>-frames.jpg. راجع: العنصر واضح من أول نظرة؟ مفيش خط طاير أو مقطوع؟ مفيش مربع باين؟ مفيش حاجة شبه إنسان؟ مش لامس العنوان أو البرواز؟ أحلى من اللي فاتوا؟ صلّح وأعد لحد ما تبقى راضي.
+`pip install --break-system-packages -q pillow numpy pycairo` وبعدها من فولدر factory: `python3 art.py --local <name> --text "<text_uthmani من رد https://api.quran.com/api/v4/verses/by_key/{آية}?fields=text_uthmani بـ WebFetch، بالحرف>"` ← Read لـ preview/art-<name>.jpg و preview/art-<name>-frames.jpg. راجع: العنصر واضح من أول نظرة؟ مفيش خط طاير أو مقطوع؟ مفيش مربع باين؟ مفيش حاجة شبه إنسان؟ مش لامس العنوان أو البرواز؟ أحلى من اللي فاتوا؟ صلّح وأعد لحد ما تبقى راضي.
 `"preview": True` في META = تجربة بتتحط في factory/preview ومابتدخلش التطبيق.
 النتيجة في factory/art_done.json: ok / reject / error.
