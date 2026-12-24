@@ -216,15 +216,50 @@ def daily():
     return bad
 
 
+def arts():
+    """رسومات جديدة أو متعدّلة في factory/art/*.py"""
+    done, out = load(F / "art_done.json", {}), []
+    for p in sorted((F / "art").glob("*.py")):
+        h = hashlib.sha1(p.read_bytes()).hexdigest()[:12]
+        d = done.get(p.stem, {})
+        if d.get("sha") == h and (d.get("ok") or d.get("reject") or d.get("tries", 0) >= 3):
+            continue
+        out.append((p.stem, h))
+    return out
+
+
+def drawings():
+    bad = 0
+    for name, h in arts():
+        done = load(F / "art_done.json", {})
+        old = done.get(name, {})
+        rec = {"sha": h, "tries": (old.get("tries", 0) if old.get("sha") == h else 0) + 1, "at": NOW.isoformat(timespec="minutes")}
+        log(f"🎨 رسمة {name}")
+        # كل رسمة في عملية لوحدها (multiprocessing + حالة make_art)
+        r = subprocess.run([sys.executable, "-c", "import sys,json;sys.path.insert(0,sys.argv[1]);import art;m=[];"
+                            "\ntry:\n art.make(sys.argv[2],m.append);k='ok'\nexcept Exception as e:\n k='reject' if type(e).__name__ in('Reject','KeyError','SyntaxError','NameError','TypeError','AttributeError') else 'error';m.append(f'{type(e).__name__}: {e}'[:900])"
+                            "\nprint('@@'+json.dumps([k,m],ensure_ascii=False))", str(F), name], capture_output=True, text=True, encoding="utf-8")
+        line = next((l for l in reversed(r.stdout.splitlines()) if l.startswith("@@")), None)
+        kind, msgs = json.loads(line[2:]) if line else ("error", [r.stderr[-600:]])
+        for m in msgs:
+            log(m if m.startswith(" ") else f"   ❌ {m}")
+        rec[kind] = True if kind == "ok" else msgs[-1]
+        bad += kind != "ok"
+        done[name] = rec
+        save(F / "art_done.json", done)
+    return bad
+
+
 def main():
     n = due()
     if "--numbers-due" in sys.argv:
         sys.exit(0 if n else 1)
     if "--due" in sys.argv:
         j = jobs()
-        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي")
-        sys.exit(0 if n or j else 1)
-    failed = daily()
+        g = arts()
+        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي، و{len(g)} رسمة")
+        sys.exit(0 if n or j or g else 1)
+    failed = daily() + drawings()
     if not n:
         sys.exit(1 if failed else 0)
     ep = mod("ep", R / "_scripts" / "حلقة_اليوم.py")
