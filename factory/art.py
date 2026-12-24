@@ -52,7 +52,7 @@ def prepare(name, D, Reject):
         raise Reject("اسم الرسمة حروف إنجليزي صغيرة وأرقام بس")
     if not re.fullmatch(r"\d{1,3}:\d{1,3}", M["key"]):
         raise Reject("META.key لازم سورة:آية")
-    text = quran(M["key"])
+    text = " ".join(quran(M["key"]).replace("\ufeff", "").split())
     s, a = map(int, M["key"].split(":"))
     if any(x["id"] == name or (x["surah"], x["ayah"]) == (s, a) for x in index() if x["id"] != name or not M.get("redo")):
         raise Reject("الرسمة أو الآية دي موجودة في التطبيق قبل كده")
