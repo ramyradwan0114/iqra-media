@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import time
+import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -49,7 +50,21 @@ def get(url, raw=False, least=0):
 
 
 def norm(t):
-    return re.sub(r"\s+", " ", MARKS.sub("", t.replace("\u00A0", " "))).strip()
+    """للمقارنة بس: ترتيب التشكيل الموحد (الشدة قبل/بعد الفتحة نفس الحرف) + من غير علامات الوقف والتطويل. مفيش حرف ولا حركة بتتشال."""
+    return re.sub(r"\s+", " ", MARKS.sub("", unicodedata.normalize("NFC", t.replace("\u00A0", " ")))).strip()
+
+
+def exact(text, part):
+    """نفس الجزء بالحرف من نص المصدر (كلمات كاملة)، أو None."""
+    w, k = text.split(), norm(part).split()
+    for i in range(len(w)):
+        for j in range(i + 1, len(w) + 1):
+            n = norm(" ".join(w[i:j])).split()
+            if n == k:
+                return " ".join(w[i:j])
+            if len(n) > len(k):
+                break
+    return None
 
 
 def surahs():
@@ -161,8 +176,10 @@ def check(job, src, caps, day):
                 bad.append(f"{name}: كلمة مشكولة بره علامات التنصيص «{word}»")
                 break
     kw = job["spec"].get("keyword")
-    if kw and kw not in src["text"]:
-        bad.append("keyword لازم يكون بالحرف من نص الآية (بنفس العلامات)")
+    if kw:
+        job["spec"]["keyword"] = exact(src["text"], kw)
+        if not job["spec"]["keyword"]:
+            bad.append("keyword لازم يكون كلمات كاملة بالحرف من نص الآية")
     if job.get("mode") != "quiz" and not job["spec"].get("hook"):
         bad.append("مفيش هوك")
     if LINK not in caps["fb"]:
