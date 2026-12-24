@@ -1,5 +1,40 @@
 [
  {
+  "id": "samaa",
+  "title": "السماء المرفوعة",
+  "icon": "🌙",
+  "surah": 88,
+  "ayah": 18,
+  "ref": "﴿ الغاشية : ١٨ ﴾",
+  "video": "art-samaa-reel.mp4",
+  "thumb": "art-samaa.jpg",
+  "date": "2026-12-24",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-samaa-reel.mp4",
+   "2": "art-samaa-r2-reel.mp4",
+   "9": "art-samaa-r9-reel.mp4",
+   "6": "art-samaa-r6-reel.mp4"
+  }
+ },
+ {
+  "id": "mar3a",
+  "title": "المرعى",
+  "icon": "🌿",
+  "surah": 87,
+  "ayah": 4,
+  "ref": "﴿ الأعلى : ٤ ﴾",
+  "video": "art-mar3a-reel.mp4",
+  "thumb": "art-mar3a.jpg",
+  "date": "2026-12-24",
+  "videos": {
+   "7": "art-mar3a-reel.mp4",
+   "2": "art-mar3a-r2-reel.mp4",
+   "9": "art-mar3a-r9-reel.mp4",
+   "6": "art-mar3a-r6-reel.mp4"
+  }
+ },
+ {
   "id": "najm",
   "title": "النجم والشجر",
   "icon": "🌳",
