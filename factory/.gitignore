@@ -7,3 +7,7 @@ reels/*/_*/
 reels/_data/*.log
 reels/_data/*backup*
 __pycache__/
+store/social/
+store/__pycache__/
+store/social/
+store/__pycache__/

@@ -176,11 +176,57 @@ def episode(item, ep, nm):
     return True
 
 
+def jobs():
+    """شغلانات الريل اليومي اللي لسه ماتعملتش: factory/jobs/YYYY-MM-DD.json (من Claude) — النهارده وبعده، أو تجربة (preview)."""
+    done, out = load(F / "jobs_done.json", {}), []
+    for p in sorted((F / "jobs").glob("20??-??-??.json")):
+        h = hashlib.sha1(p.read_bytes()).hexdigest()[:12]
+        d = done.get(p.stem, {})
+        if d.get("sha") == h and (d.get("ok") or d.get("reject") or d.get("tries", 0) >= 3):
+            continue
+        try:
+            preview = load(p, {}).get("preview")
+        except ValueError:                                     # JSON مكسور: يتسجل كرفض جوه daily()
+            preview = False
+        if p.stem < TODAY and not preview:
+            continue
+        out.append((p.stem, h))
+    return out
+
+
+def daily():
+    bad, todo = 0, jobs()
+    dm = mod("daily", F / "daily.py") if todo else None
+    for day, h in todo:
+        done = load(F / "jobs_done.json", {})
+        old = done.get(day, {})
+        rec = {"sha": h, "tries": (old.get("tries", 0) if old.get("sha") == h else 0) + 1, "at": NOW.isoformat(timespec="minutes")}
+        log(f"🎞️ الريل اليومي {day}")
+        try:
+            dm.make(day, log)
+            rec["ok"] = True
+        except (dm.Reject, ValueError, KeyError) as e:         # غلط في الملف: يقف لحد ما يتصلّح
+            bad, rec["reject"] = bad + 1, f"{type(e).__name__}: {e}"[:1500]
+            log(f"   🔴 المراجع وقّف الريل: {rec['reject']}")
+        except Exception as e:                                 # عطل مؤقت: يتجرب تاني
+            bad, rec["error"] = bad + 1, str(e)[-600:]
+            log(f"   ❌ {str(e)[-500:]}")
+        done[day] = rec
+        save(F / "jobs_done.json", dict(sorted(done.items())[-60:]))
+    return bad
+
+
 def main():
     n = due()
-    if "--due" in sys.argv:
-        print(f"{WEEK}: فاضل {n} حلقة")
+    if "--numbers-due" in sys.argv:
         sys.exit(0 if n else 1)
+    if "--due" in sys.argv:
+        j = jobs()
+        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي")
+        sys.exit(0 if n or j else 1)
+    failed = daily()
+    if not n:
+        sys.exit(1 if failed else 0)
     ep = mod("ep", R / "_scripts" / "حلقة_اليوم.py")
     nm = mod("nm", F / "data" / "numbers-media.py")
     sent = load(SENT, {})
@@ -210,7 +256,7 @@ def main():
     log(f"خلصت {made} من {n} | فاضل في الطابور {left} حلقة")
     if left < 6:
         print("::warning::طابور حلقات الأرقام قرّب يخلص — قول لـ Claude «زوّد طابور الحلقات»")
-    if made < n:
+    if made < n or failed:
         sys.exit(1)
 
 

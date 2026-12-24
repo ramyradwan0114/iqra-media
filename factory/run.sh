@@ -3,7 +3,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 python run.py --due || { echo "مفيش شغل دلوقتي"; exit 0; }
-command -v ffmpeg >/dev/null || { sudo apt-get update -qq; sudo apt-get install -y -qq ffmpeg >/dev/null; }
-pip install -q numpy
-( cd reels/_hf && npm init -y >/dev/null && npm install --no-audit --no-fund --silent hyperframes@0.10.36 )
+sudo apt-get update -qq
+sudo apt-get install -y -qq ffmpeg libfribidi0 libcairo2-dev pkg-config >/dev/null
+pip install -q numpy pillow pycairo
+if python run.py --numbers-due; then
+  ( cd reels/_hf && npm init -y >/dev/null && npm install --no-audit --no-fund --silent hyperframes@0.10.36 )
+fi
 python run.py
