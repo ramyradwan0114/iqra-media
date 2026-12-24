@@ -1,0 +1,9 @@
+reels/_hf/*
+!reels/_hf/khasara/
+reels/_data/audio/*.mp3
+reels/_data/audio/r*/
+reels/*/*.mp4
+reels/*/_*/
+reels/_data/*.log
+reels/_data/*backup*
+__pycache__/

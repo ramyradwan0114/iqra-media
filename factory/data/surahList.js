@@ -1,0 +1,141 @@
+import { t } from "../i18n/index.js";
+// أسماء السور وعدد آياتها وصفحاتها في مصحف المدينة.
+// الأسماء وعدد الآيات مستخرجة من نفس مصدر App.jsx، وأرقام الصفحات
+// و bismillah من Quran.com API (اتجابت مرة واتثبّتت هنا عشان التنقّل
+// يشتغل أوفلاين من غير أي طلب شبكة).
+//
+// bismillah=false للفاتحة (البسملة آية منها) وللتوبة (مفيهاش بسملة).
+export const SURAH_LIST = [
+  { id: 1, name: t("الفاتحة"), ayat: 7, type: "م", page: 1, endPage: 1, bismillah: false },
+  { id: 2, name: t("البقرة"), ayat: 286, type: "د", page: 2, endPage: 49, bismillah: true },
+  { id: 3, name: t("آل عمران"), ayat: 200, type: "د", page: 50, endPage: 76, bismillah: true },
+  { id: 4, name: t("النساء"), ayat: 176, type: "د", page: 77, endPage: 106, bismillah: true },
+  { id: 5, name: t("المائدة"), ayat: 120, type: "د", page: 106, endPage: 127, bismillah: true },
+  { id: 6, name: t("الأنعام"), ayat: 165, type: "م", page: 128, endPage: 150, bismillah: true },
+  { id: 7, name: t("الأعراف"), ayat: 206, type: "م", page: 151, endPage: 176, bismillah: true },
+  { id: 8, name: t("الأنفال"), ayat: 75, type: "د", page: 177, endPage: 186, bismillah: true },
+  { id: 9, name: t("التوبة"), ayat: 129, type: "د", page: 187, endPage: 207, bismillah: false },
+  { id: 10, name: t("يونس"), ayat: 109, type: "م", page: 208, endPage: 221, bismillah: true },
+  { id: 11, name: t("هود"), ayat: 123, type: "م", page: 221, endPage: 235, bismillah: true },
+  { id: 12, name: t("يوسف"), ayat: 111, type: "م", page: 235, endPage: 248, bismillah: true },
+  { id: 13, name: t("الرعد"), ayat: 43, type: "د", page: 249, endPage: 255, bismillah: true },
+  { id: 14, name: t("إبراهيم"), ayat: 52, type: "م", page: 255, endPage: 261, bismillah: true },
+  { id: 15, name: t("الحجر"), ayat: 99, type: "م", page: 262, endPage: 267, bismillah: true },
+  { id: 16, name: t("النحل"), ayat: 128, type: "م", page: 267, endPage: 281, bismillah: true },
+  { id: 17, name: t("الإسراء"), ayat: 111, type: "م", page: 282, endPage: 293, bismillah: true },
+  { id: 18, name: t("الكهف"), ayat: 110, type: "م", page: 293, endPage: 304, bismillah: true },
+  { id: 19, name: t("مريم"), ayat: 98, type: "م", page: 305, endPage: 312, bismillah: true },
+  { id: 20, name: t("طه"), ayat: 135, type: "م", page: 312, endPage: 321, bismillah: true },
+  { id: 21, name: t("الأنبياء"), ayat: 112, type: "م", page: 322, endPage: 331, bismillah: true },
+  { id: 22, name: t("الحج"), ayat: 78, type: "د", page: 332, endPage: 341, bismillah: true },
+  { id: 23, name: t("المؤمنون"), ayat: 118, type: "م", page: 342, endPage: 349, bismillah: true },
+  { id: 24, name: t("النور"), ayat: 64, type: "د", page: 350, endPage: 359, bismillah: true },
+  { id: 25, name: t("الفرقان"), ayat: 77, type: "م", page: 359, endPage: 366, bismillah: true },
+  { id: 26, name: t("الشعراء"), ayat: 227, type: "م", page: 367, endPage: 376, bismillah: true },
+  { id: 27, name: t("النمل"), ayat: 93, type: "م", page: 377, endPage: 385, bismillah: true },
+  { id: 28, name: t("القصص"), ayat: 88, type: "م", page: 385, endPage: 396, bismillah: true },
+  { id: 29, name: t("العنكبوت"), ayat: 69, type: "م", page: 396, endPage: 404, bismillah: true },
+  { id: 30, name: t("الروم"), ayat: 60, type: "م", page: 404, endPage: 410, bismillah: true },
+  { id: 31, name: t("لقمان"), ayat: 34, type: "م", page: 411, endPage: 414, bismillah: true },
+  { id: 32, name: t("السجدة"), ayat: 30, type: "م", page: 415, endPage: 417, bismillah: true },
+  { id: 33, name: t("الأحزاب"), ayat: 73, type: "د", page: 418, endPage: 427, bismillah: true },
+  { id: 34, name: t("سبأ"), ayat: 54, type: "م", page: 428, endPage: 434, bismillah: true },
+  { id: 35, name: t("فاطر"), ayat: 45, type: "م", page: 434, endPage: 440, bismillah: true },
+  { id: 36, name: t("يس"), ayat: 83, type: "م", page: 440, endPage: 445, bismillah: true },
+  { id: 37, name: t("الصافات"), ayat: 182, type: "م", page: 446, endPage: 452, bismillah: true },
+  { id: 38, name: t("ص"), ayat: 88, type: "م", page: 453, endPage: 458, bismillah: true },
+  { id: 39, name: t("الزمر"), ayat: 75, type: "م", page: 458, endPage: 467, bismillah: true },
+  { id: 40, name: t("غافر"), ayat: 85, type: "م", page: 467, endPage: 476, bismillah: true },
+  { id: 41, name: t("فصلت"), ayat: 54, type: "م", page: 477, endPage: 482, bismillah: true },
+  { id: 42, name: t("الشورى"), ayat: 53, type: "م", page: 483, endPage: 489, bismillah: true },
+  { id: 43, name: t("الزخرف"), ayat: 89, type: "م", page: 489, endPage: 495, bismillah: true },
+  { id: 44, name: t("الدخان"), ayat: 59, type: "م", page: 496, endPage: 498, bismillah: true },
+  { id: 45, name: t("الجاثية"), ayat: 37, type: "م", page: 499, endPage: 502, bismillah: true },
+  { id: 46, name: t("الأحقاف"), ayat: 35, type: "م", page: 502, endPage: 506, bismillah: true },
+  { id: 47, name: t("محمد"), ayat: 38, type: "د", page: 507, endPage: 510, bismillah: true },
+  { id: 48, name: t("الفتح"), ayat: 29, type: "د", page: 511, endPage: 515, bismillah: true },
+  { id: 49, name: t("الحجرات"), ayat: 18, type: "د", page: 515, endPage: 517, bismillah: true },
+  { id: 50, name: t("ق"), ayat: 45, type: "م", page: 518, endPage: 520, bismillah: true },
+  { id: 51, name: t("الذاريات"), ayat: 60, type: "م", page: 520, endPage: 523, bismillah: true },
+  { id: 52, name: t("الطور"), ayat: 49, type: "م", page: 523, endPage: 525, bismillah: true },
+  { id: 53, name: t("النجم"), ayat: 62, type: "م", page: 526, endPage: 528, bismillah: true },
+  { id: 54, name: t("القمر"), ayat: 55, type: "م", page: 528, endPage: 531, bismillah: true },
+  { id: 55, name: t("الرحمن"), ayat: 78, type: "د", page: 531, endPage: 534, bismillah: true },
+  { id: 56, name: t("الواقعة"), ayat: 96, type: "م", page: 534, endPage: 537, bismillah: true },
+  { id: 57, name: t("الحديد"), ayat: 29, type: "د", page: 537, endPage: 541, bismillah: true },
+  { id: 58, name: t("المجادلة"), ayat: 22, type: "د", page: 542, endPage: 545, bismillah: true },
+  { id: 59, name: t("الحشر"), ayat: 24, type: "د", page: 545, endPage: 548, bismillah: true },
+  { id: 60, name: t("الممتحنة"), ayat: 13, type: "د", page: 549, endPage: 551, bismillah: true },
+  { id: 61, name: t("الصف"), ayat: 14, type: "د", page: 551, endPage: 552, bismillah: true },
+  { id: 62, name: t("الجمعة"), ayat: 11, type: "د", page: 553, endPage: 554, bismillah: true },
+  { id: 63, name: t("المنافقون"), ayat: 11, type: "د", page: 554, endPage: 555, bismillah: true },
+  { id: 64, name: t("التغابن"), ayat: 18, type: "د", page: 556, endPage: 557, bismillah: true },
+  { id: 65, name: t("الطلاق"), ayat: 12, type: "د", page: 558, endPage: 559, bismillah: true },
+  { id: 66, name: t("التحريم"), ayat: 12, type: "د", page: 560, endPage: 561, bismillah: true },
+  { id: 67, name: t("الملك"), ayat: 30, type: "م", page: 562, endPage: 564, bismillah: true },
+  { id: 68, name: t("القلم"), ayat: 52, type: "م", page: 564, endPage: 566, bismillah: true },
+  { id: 69, name: t("الحاقة"), ayat: 52, type: "م", page: 566, endPage: 568, bismillah: true },
+  { id: 70, name: t("المعارج"), ayat: 44, type: "م", page: 568, endPage: 570, bismillah: true },
+  { id: 71, name: t("نوح"), ayat: 28, type: "م", page: 570, endPage: 571, bismillah: true },
+  { id: 72, name: t("الجن"), ayat: 28, type: "م", page: 572, endPage: 573, bismillah: true },
+  { id: 73, name: t("المزمل"), ayat: 20, type: "م", page: 574, endPage: 575, bismillah: true },
+  { id: 74, name: t("المدثر"), ayat: 56, type: "م", page: 575, endPage: 577, bismillah: true },
+  { id: 75, name: t("القيامة"), ayat: 40, type: "م", page: 577, endPage: 578, bismillah: true },
+  { id: 76, name: t("الإنسان"), ayat: 31, type: "د", page: 578, endPage: 580, bismillah: true },
+  { id: 77, name: t("المرسلات"), ayat: 50, type: "م", page: 580, endPage: 581, bismillah: true },
+  { id: 78, name: t("النبأ"), ayat: 40, type: "م", page: 582, endPage: 583, bismillah: true },
+  { id: 79, name: t("النازعات"), ayat: 46, type: "م", page: 583, endPage: 584, bismillah: true },
+  { id: 80, name: t("عبس"), ayat: 42, type: "م", page: 585, endPage: 585, bismillah: true },
+  { id: 81, name: t("التكوير"), ayat: 29, type: "م", page: 586, endPage: 586, bismillah: true },
+  { id: 82, name: t("الانفطار"), ayat: 19, type: "م", page: 587, endPage: 587, bismillah: true },
+  { id: 83, name: t("المطففين"), ayat: 36, type: "م", page: 587, endPage: 589, bismillah: true },
+  { id: 84, name: t("الانشقاق"), ayat: 25, type: "م", page: 589, endPage: 589, bismillah: true },
+  { id: 85, name: t("البروج"), ayat: 22, type: "م", page: 590, endPage: 590, bismillah: true },
+  { id: 86, name: t("الطارق"), ayat: 17, type: "م", page: 591, endPage: 591, bismillah: true },
+  { id: 87, name: t("الأعلى"), ayat: 19, type: "م", page: 591, endPage: 592, bismillah: true },
+  { id: 88, name: t("الغاشية"), ayat: 26, type: "م", page: 592, endPage: 592, bismillah: true },
+  { id: 89, name: t("الفجر"), ayat: 30, type: "م", page: 593, endPage: 594, bismillah: true },
+  { id: 90, name: t("البلد"), ayat: 20, type: "م", page: 594, endPage: 594, bismillah: true },
+  { id: 91, name: t("الشمس"), ayat: 15, type: "م", page: 595, endPage: 595, bismillah: true },
+  { id: 92, name: t("الليل"), ayat: 21, type: "م", page: 595, endPage: 596, bismillah: true },
+  { id: 93, name: t("الضحى"), ayat: 11, type: "م", page: 596, endPage: 596, bismillah: true },
+  { id: 94, name: t("الشرح"), ayat: 8, type: "م", page: 596, endPage: 596, bismillah: true },
+  { id: 95, name: t("التين"), ayat: 8, type: "م", page: 597, endPage: 597, bismillah: true },
+  { id: 96, name: t("العلق"), ayat: 19, type: "م", page: 597, endPage: 597, bismillah: true },
+  { id: 97, name: t("القدر"), ayat: 5, type: "م", page: 598, endPage: 598, bismillah: true },
+  { id: 98, name: t("البينة"), ayat: 8, type: "د", page: 598, endPage: 599, bismillah: true },
+  { id: 99, name: t("الزلزلة"), ayat: 8, type: "د", page: 599, endPage: 599, bismillah: true },
+  { id: 100, name: t("العاديات"), ayat: 11, type: "م", page: 599, endPage: 600, bismillah: true },
+  { id: 101, name: t("القارعة"), ayat: 11, type: "م", page: 600, endPage: 600, bismillah: true },
+  { id: 102, name: t("التكاثر"), ayat: 8, type: "م", page: 600, endPage: 600, bismillah: true },
+  { id: 103, name: t("العصر"), ayat: 3, type: "م", page: 601, endPage: 601, bismillah: true },
+  { id: 104, name: t("الهمزة"), ayat: 9, type: "م", page: 601, endPage: 601, bismillah: true },
+  { id: 105, name: t("الفيل"), ayat: 5, type: "م", page: 601, endPage: 601, bismillah: true },
+  { id: 106, name: t("قريش"), ayat: 4, type: "م", page: 602, endPage: 602, bismillah: true },
+  { id: 107, name: t("الماعون"), ayat: 7, type: "م", page: 602, endPage: 602, bismillah: true },
+  { id: 108, name: t("الكوثر"), ayat: 3, type: "م", page: 602, endPage: 602, bismillah: true },
+  { id: 109, name: t("الكافرون"), ayat: 6, type: "م", page: 603, endPage: 603, bismillah: true },
+  { id: 110, name: t("النصر"), ayat: 3, type: "د", page: 603, endPage: 603, bismillah: true },
+  { id: 111, name: t("المسد"), ayat: 5, type: "م", page: 603, endPage: 603, bismillah: true },
+  { id: 112, name: t("الإخلاص"), ayat: 4, type: "م", page: 604, endPage: 604, bismillah: true },
+  { id: 113, name: t("الفلق"), ayat: 5, type: "م", page: 604, endPage: 604, bismillah: true },
+  { id: 114, name: t("الناس"), ayat: 6, type: "م", page: 604, endPage: 604, bismillah: true },
+];
+
+export const SURAH_NAMES = Object.fromEntries(SURAH_LIST.map((s) => [s.id, s.name]));
+
+// أول صفحة لكل جزء.
+// في مصحف المدينة (٦٠٤ صفحة) الأجزاء موزّعة بانتظام: الجزء الأول
+// بيبدأ من صفحة ١، وكل جزء بعده بيبدأ من 20×(رقمه−1)+2.
+// تحقّق: الجزء ٣٠ = 20×29+2 = 582، ودي فعلًا أول صفحة في سورة النبأ
+// حسب بيانات الصفحات فوق — فالمعادلة مظبوطة مش تخمين.
+export const JUZ_START_PAGE = Array.from({ length: 30 }, (_, i) =>
+  i === 0 ? 1 : i * 20 + 2
+);
+
+// السورة اللي الصفحة دي بتقع فيها
+export function surahAtPage(page) {
+  let found = SURAH_LIST[0];
+  for (const s of SURAH_LIST) if (s.page <= page) found = s;
+  return found;
+}

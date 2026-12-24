@@ -1,0 +1,198 @@
+{
+ "note": "طابور حلقات «أرقام من القرآن» اليومية (9 بالليل). ready=true: متعدّة ومترندرة قبل كده. الحالة: جاية / اتعملت / اتنشرت قبل كده / محتاج مراجعة. Claude بيزوّد الطابور.",
+ "episodes": [
+  {
+   "slug": "sidq",
+   "name": "الصدق",
+   "root": "ص د ق",
+   "key": "9:119",
+   "status": "اتعملت",
+   "ready": true,
+   "day": "2026-12-16"
+  },
+  {
+   "slug": "qalb",
+   "name": "القلب",
+   "root": "ق ل ب",
+   "key": "26:89",
+   "status": "جاية"
+  },
+  {
+   "slug": "khasara",
+   "name": "الخسارة",
+   "root": "خ س ر",
+   "key": "103:2",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "letters",
+   "name": "كل الحروف",
+   "root": "",
+   "key": "48:29",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "rizq",
+   "name": "الرزق",
+   "root": "ر ز ق",
+   "key": "51:22",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "hamd",
+   "name": "الحمد",
+   "root": "ح م د",
+   "key": "1:2",
+   "status": "جاية"
+  },
+  {
+   "slug": "salah",
+   "name": "الصلاح",
+   "root": "ص ل ح",
+   "key": "47:5",
+   "status": "جاية"
+  },
+  {
+   "slug": "sabr",
+   "name": "الصبر",
+   "root": "ص ب ر",
+   "key": "74:7",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "aql",
+   "name": "العقل",
+   "root": "ع ق ل",
+   "key": "12:2",
+   "status": "جاية"
+  },
+  {
+   "slug": "kasb",
+   "name": "الكسب",
+   "root": "ك س ب",
+   "key": "74:38",
+   "status": "جاية"
+  },
+  {
+   "slug": "rahma",
+   "name": "الرحمة",
+   "root": "ر ح م",
+   "key": "1:3",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "adl",
+   "name": "العدل",
+   "root": "ع د ل",
+   "key": "16:90",
+   "status": "جاية"
+  },
+  {
+   "slug": "ahd",
+   "name": "العهد",
+   "root": "ع ه د",
+   "key": "23:8",
+   "status": "جاية"
+  },
+  {
+   "slug": "shukr",
+   "name": "الشكر",
+   "root": "ش ك ر",
+   "key": "2:152",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "hifz",
+   "name": "الحفظ",
+   "root": "ح ف ظ",
+   "key": "15:9",
+   "status": "جاية"
+  },
+  {
+   "slug": "shams",
+   "name": "الشمس",
+   "root": "ش م س",
+   "key": "55:5",
+   "status": "جاية"
+  },
+  {
+   "slug": "maghfira",
+   "name": "المغفرة",
+   "root": "غ ف ر",
+   "key": "14:41",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "shajar",
+   "name": "الشجر",
+   "root": "ش ج ر",
+   "key": "55:6",
+   "status": "جاية"
+  },
+  {
+   "slug": "dhikr",
+   "name": "الذكر",
+   "root": "ذ ك ر",
+   "key": "33:41",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "khushu",
+   "name": "الخشوع",
+   "root": "خ ش ع",
+   "key": "23:2",
+   "status": "جاية"
+  },
+  {
+   "slug": "farah",
+   "name": "الفرح",
+   "root": "ف ر ح",
+   "key": "10:58",
+   "status": "جاية",
+   "ready": true
+  },
+  {
+   "slug": "ghadab",
+   "name": "الغضب",
+   "root": "غ ض ب",
+   "key": "1:7",
+   "status": "جاية"
+  },
+  {
+   "slug": "rushd",
+   "name": "الرشد",
+   "root": "ر ش د",
+   "key": "18:10",
+   "status": "جاية"
+  },
+  {
+   "slug": "shahr",
+   "name": "الشهر",
+   "root": "ش ه ر",
+   "key": "97:3",
+   "status": "جاية"
+  },
+  {
+   "slug": "thamar",
+   "name": "الثمرات",
+   "root": "ث م ر",
+   "key": "36:35",
+   "status": "جاية"
+  },
+  {
+   "slug": "azwaj",
+   "name": "الأزواج",
+   "root": "ز و ج",
+   "key": "78:8",
+   "status": "جاية"
+  }
+ ]
+}

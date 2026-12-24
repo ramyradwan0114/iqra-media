@@ -45,6 +45,7 @@ LAST_HOUR = 22                               # بعد 10:59 بالليل مفي�
 MAX_TRIES = 3
 GAP = 300                                    # ثواني بين نشرتين متأخرين في نفس التشغيلة
 BUDGET = 25 * 60                             # مانبدأش نشرة جديدة بعد كده (الـ job آخره 45 دقيقة)
+CQ = BOX / "queue_cloud.json"                 # اللي عمله المصنع على السحابة (factory/run.py) — بيتاخد الأول علشان الجديد مايستناش القديم
 EVER, EVER_DIR = BOX / "evergreen.json", BOX / "evergreen"
 REST_DAYS = 45
 DATED = re.compile("النهارد|النهاردة|بكر[هة]|الجمعة|الأسبوع ده|رمضان|العيد|عيد |عرفة|ذي الحجة")
@@ -185,7 +186,7 @@ def pending(done, platforms):
 
 def run_slot(slot, meta, google):
     """ينشر نشرة واحدة. بيرجّع (اشتغل؟, المنصات اللي فشلت)."""
-    queue, sent, slots = load(QUEUE, []), load(SENT, {}), load(SLOTS, {})
+    queue, sent, slots = load(CQ, []) + load(QUEUE, []), load(SENT, {}), load(SLOTS, {})
     chosen = slots.get(TODAY, {}).get(slot, "")
     again = None
     if chosen.startswith("again:"):

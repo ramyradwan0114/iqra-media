@@ -1,0 +1,84 @@
+{
+ "sources": {
+  "en": "Saheeh International (20)",
+  "id": "Kementerian Agama RI (33)",
+  "ur": "Fatah Muhammad Jalandhari (234)",
+  "tr": "Diyanet İşleri (77)",
+  "fr": "Muhammad Hamidullah (31)",
+  "via": "api.quran.com/api/v4"
+ },
+ "verses": {
+  "103:2": {
+   "en": "Indeed, mankind is in loss,",
+   "id": "Sungguh, manusia berada dalam kerugian,",
+   "ur": "کہ انسان نقصان میں ہے",
+   "tr": "İnsan hiç şüphesiz hüsran içindedir.",
+   "fr": "L’homme est certes, en perdition,"
+  },
+  "37:41": {
+   "en": "Those will have a provision determined -",
+   "id": "mereka itu memperoleh rezeki yang sudah ditentukan,",
+   "ur": "یہی لوگ ہیں جن کے لئے روزی مقرر ہے",
+   "tr": "İşte bildirilen rızık ve meyveler onlaradır. Nimet cennetlerinde, karşılıklı tahtlar üzerinde kendilerine ikram olunur.",
+   "fr": "Ceux-là auront une rétribution bien connue:"
+  },
+  "74:7": {
+   "en": "But for your Lord be patient.",
+   "id": "Dan karena Tuhanmu, bersabarlah.",
+   "ur": "اور اپنے پروردگار کے لئے صبر کرو",
+   "tr": "Rabbin için sabret.",
+   "fr": "Et pour ton Seigneur, endure."
+  },
+  "1:3": {
+   "en": "The Entirely Merciful, the Especially Merciful,",
+   "id": "Yang Maha Pengasih, Maha Penyayang,",
+   "ur": "بڑا مہربان نہایت رحم والا",
+   "tr": "O Rahman ve Rahim'dir,",
+   "fr": "Le Tout Miséricordieux, le Très Miséricordieux,"
+  },
+  "2:152": {
+   "en": "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
+   "id": "Maka ingatlah kepada-Ku, Aku pun akan ingat kepadamu. Bersyukurlah kepada-Ku, dan janganlah kamu ingkar kepada-Ku.",
+   "ur": "سو تم مجھے یاد کرو۔ میں تمہیں یاد کیا کروں گا۔ اور میرے احسان مانتے رہنا اور ناشکری نہ کرنا",
+   "tr": "Artık Beni anın, Ben de sizi anayım; Bana şükredin, nankörlük etmeyin.",
+   "fr": "Souvenez-vous de Moi donc, Je Me souviendrai de vous. Remerciez- Moi et ne soyez pas ingrats envers Moi !"
+  },
+  "51:22": {
+   "en": "And in the heaven is your provision and whatever you are promised.",
+   "id": "Dan di langit terdapat (sebab-sebab) rezekimu dan apa yang dijanjikan kepadamu.",
+   "ur": "اور تمہارا رزق اور جس چیز کا تم سے وعدہ کیا جاتا ہے آسمان میں ہے",
+   "tr": "Rızkınız da, size söz verilen azap da yukarıdan gelir.",
+   "fr": "Et il y dans le ciel votre subsistance et ce qui vous a été promis."
+  },
+  "33:41": {
+   "en": "O you who have believed, remember Allāh with much remembrance",
+   "id": "Wahai orang-orang yang beriman! Ingatlah kepada Allah, dengan mengingat (nama-Nya) sebanyak-banyaknya,",
+   "ur": "اے اہل ایمان خدا کا بہت ذکر کیا کرو",
+   "tr": "Ey inananlar! Allah'ı çok anın.",
+   "fr": "Ô vous qui croyez ! Evoquez Allah d’une façon abondante.",
+   "via": null
+  },
+  "14:41": {
+   "en": "Our Lord, forgive me and my parents and the believers the Day the account is established.\"",
+   "id": "Ya Tuhan kami, ampunilah aku dan kedua ibu bapakku dan semua orang yang beriman pada hari diadakan perhitungan (hari Kiamat).\"",
+   "ur": "اے پروردگار حساب (کتاب) کے دن مجھ کو اور میرے ماں باپ کو اور مومنوں کو مغفرت کیجیو",
+   "tr": "\"Rabbimiz! Hesap görülecek günde, beni, anamı babamı ve inananları bağışla.\"",
+   "fr": "Notre Seigneur ! Pardonne-moi, ainsi qu’à mes père et mère et aux croyants, le Jour de la Reddition des Comptes !”",
+   "via": null
+  },
+  "10:58": {
+   "en": "Say, \"In the bounty of Allāh and in His mercy - in that let them rejoice; it is better than what they accumulate.\"",
+   "id": "Katakanlah (Muhammad), \"Dengan karunia Allah dan rahmat-Nya, hendaknya dengan itu mereka bergembira. Itu lebih baik daripada apa yang mereka kumpulkan.\"",
+   "ur": "کہہ دو کہ (یہ کتاب) خدا کے فضل اور اس کی مہربانی سے (نازل ہوئی ہے) تو چاہیئے کہ لوگ اس سے خوش ہوں۔ یہ اس سے کہیں بہتر ہے جو وہ جمع کرتے ہیں",
+   "tr": "De ki: \"Bunlar, Allah'ın bol nimeti ve rahmetiyledir.\" Buna sevinsinler. O, onların topladıklarından daha hayırlıdır.",
+   "fr": "Dis : \"[Ceci provient] de la grâce d’Allah et de Sa miséricorde ; Voilà de quoi ils devraient se réjouir. C’est bien mieux que tout ce qu’ils amassent.”"
+  },
+  "9:119": {
+   "en": "O you who have believed, fear Allāh and be with those who are true.",
+   "id": "Wahai orang-orang yang beriman! Bertakwalah kepada Allah, dan bersamalah kamu dengan orang-orang yang benar.",
+   "ur": "اے اہل ایمان! خدا سے ڈرتے رہو اور راست بازوں کے ساتھ رہو",
+   "tr": "Ey inananlar! Allah'tan sakının ve doğrularla beraber olun.",
+   "fr": "Ô vous qui croyez ! Craignez Allah et soyez avec les véridiques !"
+  }
+ }
+}

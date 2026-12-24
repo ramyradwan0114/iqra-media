@@ -1,0 +1,218 @@
+# -*- coding: utf-8 -*-
+"""مصنع محتوى «اقرأ» (٢٤ ديسمبر ٢٠٢٦، رامي: «اللاب مايكنش ليه دور») — بيشتغل من .github/workflows/factory.yml.
+
+كل أسبوع (من الاتنين): حلقتين «أرقام من القرآن» من reels/_data/طابور_الحلقات.json:
+  1) عدّ الجذر من نص Quran.com ومطابقته ببيانات QUL — لو مش مطابق الحلقة بتقف «محتاج مراجعة» ومابتتنشرش
+  2) تلاوة + رندر بالشيوخ الأربعة + أصوات الحركة (نفس سكربتات اللاب بالظبط)
+  3) العفاسي ← صندوق النشر (outbox/queue_cloud.json + outbox/files)، والأربعة ← التطبيق (numbers/index.json)
+مفيش نص ديني مكتوب هنا: الآيات من _data/quran_uthmani_qurancom.json بس.
+  python run.py --due    خروج 0 لو فيه شغل، 1 لو مفيش
+  python run.py          يعمل الشغل
+FORCE_NUMBERS=1 يعمل حلقة زيادة دلوقتي (زرار Run workflow).
+"""
+import datetime as dt
+import hashlib
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+F = Path(__file__).resolve().parent
+ROOT = F.parent
+R = F / "reels"
+BOX = ROOT / "outbox"
+CQ, SENT, STATE = BOX / "queue_cloud.json", BOX / "sent.json", F / "state.json"
+QUEUE = R / "_data" / "طابور_الحلقات.json"
+NOW = dt.datetime.now(ZoneInfo("Africa/Cairo"))
+TODAY = NOW.date().isoformat()
+WEEK = "{0}-W{1:02d}".format(*NOW.isocalendar())       # الأسبوع بيبدأ الاتنين
+START_WEEK = "2026-W53"                                # أول أسبوع للمصنع: الاتنين 28/12/2026
+PER_WEEK = 2
+PLATFORMS = ("facebook", "instagram", "youtube", "drive")
+
+
+def load(p, d):
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else d
+
+
+def save(p, d):
+    p.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def log(m):
+    print(m, flush=True)
+    with open(F / "log.txt", "a", encoding="utf-8") as f:
+        f.write(f"{dt.datetime.now(ZoneInfo('Africa/Cairo')):%Y-%m-%d %H:%M} {m}\n")
+
+
+def mod(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def due():
+    force = os.environ.get("FORCE_NUMBERS", "").strip()
+    if force.isdigit() and int(force):
+        return min(int(force), 3)
+    if WEEK < START_WEEK:
+        return 0
+    return max(0, PER_WEEK - len(load(STATE, {}).get(WEEK, [])))
+
+
+def fetch(url, dst, least=8000):
+    for n in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = r.read()
+            if len(data) < least:
+                raise RuntimeError(f"ملف ناقص ({len(data)} بايت)")
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(data)
+            return
+        except Exception as e:
+            log(f"   ⏳ تحميل {url} (محاولة {n + 1} من 4): {e}")
+            if n == 3:
+                raise
+            time.sleep(15)
+
+
+def sh(args, **k):
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", **k)
+    if r.returncode:
+        raise RuntimeError(((r.stdout or "") + (r.stderr or ""))[-900:])
+    return r.stdout
+
+
+def section(caps, n):
+    m = re.search(rf"^=+ {n}\)[^\n]*=+\n(.*?)(?=^=+ \d\)|\Z)", caps, re.S | re.M)
+    return m.group(1).strip() if m else ""
+
+
+def episode(item, ep, nm):
+    name, slug, key = item["name"], item["slug"], item["key"]
+    folder = R / name
+    if item.get("ready"):                                      # متعدّة ومتراجعة قبل كده
+        nums = load(folder / "numbers.json", None)
+    else:
+        nums, ok = ep.count(item)
+        c, t = nums["counts"], nums["tie_out_with_QUL"]
+        log(f"   العدّ: {c['words']} كلمة / {c['verses']} آية / {c['surahs']} سورة | QUL {t['qul_words']}/{t['qul_verses']}")
+        if not ok:
+            item.update(status="محتاج مراجعة", note=f"العدّ {c['words']}/{c['verses']} مش مطابق QUL {t['qul_words']}/{t['qul_verses']}")
+            return False
+    if not any(v["key"] == key for v in nums["verses"]):
+        item.update(status="محتاج مراجعة", note="الآية المختارة مفيهاش الجذر")
+        return False
+    s, a = map(int, key.split(":"))
+    mp3 = f"{s:03d}{a:03d}.mp3"
+    if not (R / "_data" / "audio" / mp3).exists():
+        fetch(f"https://everyayah.com/data/Alafasy_128kbps/{mp3}", R / "_data" / "audio" / mp3)
+    args = [sys.executable, str(R / "_scripts" / "اضافة_موضوع.py"), slug, name, key]
+    if slug != "letters":
+        args.append(item["root"].replace(" ", ""))
+    sh(args)
+    iid = hashlib.sha1(name.encode("utf-8")).hexdigest()[:10]
+    index = load(ROOT / "numbers" / "index.json", {"items": []})
+    old = next((x for x in index["items"] if x["id"] == iid), None)
+    in_app = bool(old and len(old.get("videos", {})) >= 4)
+    out = folder / f"{name}-أنيميشن-ar.mp4"
+    base = [sys.executable, str(R / "_scripts" / "أرقام_بالشيوخ.py"), slug]
+    sh(base + ["7"], cwd=R / "_hf")                            # العفاسي — لازم ينجح
+    if not out.exists() or out.stat().st_size < 100000:
+        raise RuntimeError("الرندر ماطلعش فيديو")
+    caps = ep.captions(item, nums)
+    out.with_name(out.stem + "-captions.txt").write_text(caps, encoding="utf-8")
+    fb, ig = section(caps, 1), section(caps, 2)
+    assert fb and ig, "الكابشن ناقص"
+
+    # 1) صندوق النشر — نفس رقم الـ id بتاع اللاب، علشان لو نزلت من هناك ماتتكررش
+    rel = f"reels\\{name}\\{out.name}"
+    qid = hashlib.sha1(rel.lower().encode("utf-8")).hexdigest()[:12]
+    first = next(l for l in fb.splitlines() if l.strip())
+    title = f"أرقام من القرآن: {name}"
+    if qid not in load(SENT, {}):
+        (BOX / "files").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(out, BOX / "files" / f"{qid}.mp4")
+        q = [x for x in load(CQ, []) if x["id"] != qid]
+        q.append({"id": qid, "kind": "numbers", "day": TODAY, "src": rel, "topic": title, "fb": fb, "ig": ig,
+                  "yt_title": f"{title} | اقرأ #Shorts", "safe": title.replace(":", " -"),
+                  "tt_note": f"📱 كابشن تيك توك (انسخه):\n{ig}\n\n────────\n💬 نص قناة الواتساب (انسخه):\n{fb}\n\n────────\nالملف الأصلي: {rel}\n"})
+        save(CQ, q)
+    log(f"   📦 في صندوق النشر: {first[:70]}")
+
+    # 2) التطبيق بالشيوخ الأربعة (لو شيخ وقع، الحلقة بتنزل باللي نجح)
+    if not in_app:
+        try:
+            sh(base + ["2", "9", "6"], cwd=R / "_hf")
+        except RuntimeError as e:
+            log(f"   ⚠️ شيخ من الباقي فشل: {str(e)[-250:]}")
+        ff = nm.ffmpeg()
+        videos = {}
+        for r, suf in nm.RECITERS.items():
+            v = folder / f"{name}-أنيميشن-ar{suf}.mp4"
+            if v.exists() and v.stat().st_size > 100000:
+                videos[r] = nm.put(ff, v, iid + suf)
+        jpg = nm.OUT / f"{iid}.jpg"
+        sh([ff, "-y", "-loglevel", "error", "-ss", "3", "-i", str(out), "-frames:v", "1", "-vf", "scale=480:-2", str(jpg)])
+        rows = [l.strip() for l in fb.splitlines() if l.strip()]
+        verse = next((x for x in rows[1:] if x.startswith("﴿")), "")
+        sname, ayah = nm.ref_of(verse) if verse else (None, None)
+        entry = {"id": iid, "title": name, "summary": rows[0], "verse": verse, "surahName": sname or None,
+                 "surah": s, "ayah": ayah or a, "video": videos["7"], "videos": videos, "thumb": jpg.name,
+                 "date": int(time.time())}
+        save(ROOT / "numbers" / "index.json", {"items": [entry] + [x for x in index["items"] if x["id"] != iid]})
+        log(f"   📱 في التطبيق: {len(videos)} شيوخ")
+    item.update(status="اتعملت", day=TODAY)
+    return True
+
+
+def main():
+    n = due()
+    if "--due" in sys.argv:
+        print(f"{WEEK}: فاضل {n} حلقة")
+        sys.exit(0 if n else 1)
+    ep = mod("ep", R / "_scripts" / "حلقة_اليوم.py")
+    nm = mod("nm", F / "data" / "numbers-media.py")
+    sent = load(SENT, {})
+    cq = [q for q in load(CQ, []) if not all(sent.get(q["id"], {}).get(p) for p in PLATFORMS)]
+    if CQ.exists():
+        save(CQ, cq)                                           # اللي نزل على كله يتشال
+    queue, state, made, bad = load(QUEUE, {"episodes": []}), load(STATE, {}), 0, 0
+    for item in queue["episodes"]:
+        if made >= n or bad >= 2:
+            break
+        if item.get("status") != "جاية":
+            continue
+        log(f"🎬 {item['name']} ({item['key']})")
+        try:
+            if episode(item, ep, nm):
+                made += 1
+                state.setdefault(WEEK, []).append(item["name"])
+                log(f"   ✅ {item['name']} خلصت")
+            else:
+                log(f"   ❌ {item['note']} — اللي بعدها")
+        except Exception as e:                                 # عطل مؤقت (نت/رندر): تتجرب تاني التشغيلة الجاية
+            bad += 1
+            log(f"   ❌ {item['name']}: {str(e)[-500:]}")
+        save(QUEUE, queue)
+        save(STATE, state)
+    left = sum(1 for x in queue["episodes"] if x.get("status") == "جاية")
+    log(f"خلصت {made} من {n} | فاضل في الطابور {left} حلقة")
+    if left < 6:
+        print("::warning::طابور حلقات الأرقام قرّب يخلص — قول لـ Claude «زوّد طابور الحلقات»")
+    if made < n:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
