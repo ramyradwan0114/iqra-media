@@ -1,0 +1,44 @@
+# مصنع محتوى «اقرأ» — بيعمل الحلقات على سيرفر GitHub واللاب مقفول (الشغل كله في factory/run.sh)
+name: factory
+on:
+  schedule:
+    - cron: "23 4,6,9,12 * * *"
+  push:
+    paths: ["factory/jobs/**"]
+  workflow_dispatch:
+    inputs:
+      numbers:
+        description: "حلقات أرقام زيادة دلوقتي (1 أو 2) - سيبها فاضية للعادي"
+        required: false
+        default: ""
+concurrency:
+  group: factory
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: make
+        env:
+          FORCE_NUMBERS: ${{ github.event.inputs.numbers }}
+        run: bash factory/run.sh
+      - name: save
+        if: always()
+        run: |
+          git config user.name "iqra-factory"
+          git config user.email "iqra-factory@users.noreply.github.com"
+          git add -A factory outbox numbers art
+          git diff --cached --quiet && exit 0
+          git commit -m "factory $(TZ=Africa/Cairo date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done
+          exit 1
