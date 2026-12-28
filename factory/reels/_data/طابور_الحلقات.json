@@ -23,16 +23,18 @@
    "name": "الخسارة",
    "root": "خ س ر",
    "key": "103:2",
-   "status": "جاية",
-   "ready": true
+   "status": "اتعملت",
+   "ready": true,
+   "day": "2026-12-28"
   },
   {
    "slug": "letters",
    "name": "كل الحروف",
    "root": "",
    "key": "48:29",
-   "status": "جاية",
-   "ready": true
+   "status": "اتعملت",
+   "ready": true,
+   "day": "2026-12-28"
   },
   {
    "slug": "rizq",
