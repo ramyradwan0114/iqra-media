@@ -1,5 +1,39 @@
 [
  {
+  "id": "riyah",
+  "title": "الرياح اللواقح",
+  "icon": "🌬️",
+  "surah": 15,
+  "ayah": 22,
+  "ref": "﴿ الحجر : ٢٢ ﴾",
+  "video": "art-riyah-reel.mp4",
+  "thumb": "art-riyah.jpg",
+  "date": "2026-12-31",
+  "videos": {
+   "7": "art-riyah-reel.mp4",
+   "2": "art-riyah-r2-reel.mp4",
+   "6": "art-riyah-r6-reel.mp4"
+  }
+ },
+ {
+  "id": "khayl",
+  "title": "الخيل والبغال",
+  "icon": "🐎",
+  "surah": 16,
+  "ayah": 8,
+  "ref": "﴿ النحل : ٨ ﴾",
+  "video": "art-khayl-reel.mp4",
+  "thumb": "art-khayl.jpg",
+  "date": "2026-12-31",
+  "style": "gold3d",
+  "videos": {
+   "7": "art-khayl-reel.mp4",
+   "2": "art-khayl-r2-reel.mp4",
+   "9": "art-khayl-r9-reel.mp4",
+   "6": "art-khayl-r6-reel.mp4"
+  }
+ },
+ {
   "id": "layl",
   "title": "الليل",
   "icon": "🌙",
