@@ -19,7 +19,7 @@ permissions:
 jobs:
   make:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,13 +31,15 @@ jobs:
       - name: make
         env:
           FORCE_NUMBERS: ${{ github.event.inputs.numbers }}
+          AZURE_SPEECH_KEY: ${{ secrets.AZURE_SPEECH_KEY }}
+          AZURE_SPEECH_REGION: ${{ secrets.AZURE_SPEECH_REGION }}
         run: bash factory/run.sh
       - name: save
         if: always()
         run: |
           git config user.name "iqra-factory"
           git config user.email "iqra-factory@users.noreply.github.com"
-          git add -A factory outbox numbers art
+          git add -A factory outbox numbers art characters
           git diff --cached --quiet && exit 0
           git commit -m "factory $(TZ=Africa/Cairo date '+%Y-%m-%d %H:%M')"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 10; done

@@ -1,0 +1,27 @@
+{
+ "id": "nuh",
+ "date": "2026-12-31",
+ "symbol": "السفينة",
+ "opening": "11:41",
+ "art_id": "ship",
+ "base": [14, 6.6, 7, 6.8, 6.8, 6.6, 7.4, 3.6],
+ "titles": [null, "دعوةٌ طويلة", "صُنِعت بوحيٍ من الله", "من كلٍّ زوجين", "الطوفان", "موجٌ كالجبال", "على الجوديّ"],
+ "frags": [
+  null,
+  [["29:14", 5, 11]],
+  [["11:37", 0, 3]],
+  [["11:40", 6, 12]],
+  [["54:11", 0, 4], ["54:12", 0, 2]],
+  [["11:42", 0, 5]],
+  [["11:44", 6, 12]]
+ ],
+ "tr": {
+  "en": {"name": "", "symbol": "The Ark", "titles": ["A long call", "Built by God's revelation", "Of every kind, two", "The flood", "Waves like mountains", "Upon al-Judi"]},
+  "fr": {"name": "", "symbol": "L'Arche", "titles": ["Un long appel", "Construite par la révélation de Dieu", "De chaque espèce, deux", "Le déluge", "Des vagues comme des montagnes", "Sur le mont al-Joudi"]},
+  "id": {"name": "", "symbol": "Bahtera", "titles": ["Seruan yang panjang", "Dibuat dengan wahyu Allah", "Dari setiap jenis sepasang", "Banjir besar", "Ombak laksana gunung", "Di atas Bukit Judi"]},
+  "tr": {"name": "", "symbol": "Gemi", "titles": ["Uzun bir davet", "Allah'ın vahyiyle yapıldı", "Her cinsten bir çift", "Tufan", "Dağlar gibi dalgalar", "Cudi Dağı'nın üzerinde"]},
+  "ur": {"name": "", "symbol": "کشتی", "titles": ["ایک طویل دعوت", "اللہ کی وحی سے بنی", "ہر قسم کا ایک جوڑا", "طوفان", "پہاڑوں جیسی موجیں", "جودی پر"]},
+  "bn": {"name": "", "symbol": "নৌকা", "titles": ["দীর্ঘ আহ্বান", "আল্লাহর ওহিতে নির্মিত", "প্রত্যেক প্রজাতির এক জোড়া", "মহাপ্লাবন", "পাহাড়সম ঢেউ", "জুদি পর্বতের উপর"]},
+  "hi": {"name": "", "symbol": "नाव", "titles": ["एक लंबा आह्वान", "अल्लाह की वह्य से बनी", "हर प्रकार का एक जोड़ा", "महाप्रलय", "पहाड़ों जैसी लहरें", "जूदी पर्वत पर"]}
+ }
+}

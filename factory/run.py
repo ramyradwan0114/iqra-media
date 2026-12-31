@@ -260,6 +260,17 @@ def drawings():
     return bad
 
 
+def characters_due():
+    return subprocess.run([sys.executable, str(F / "characters.py"), "--due"]).returncode == 0
+
+
+def characters():
+    """«شخصيات من القرآن» (رامي ٣١/١٢/٢٠٢٦): الشغل كله في characters.py"""
+    if not characters_due():
+        return 0
+    return int(subprocess.run([sys.executable, str(F / "characters.py")]).returncode != 0)
+
+
 def main():
     n = due()
     if "--numbers-due" in sys.argv:
@@ -267,9 +278,10 @@ def main():
     if "--due" in sys.argv:
         j = jobs()
         g = arts()
-        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي، و{len(g)} رسمة")
-        sys.exit(0 if n or j or g else 1)
-    failed = daily() + drawings()
+        c = characters_due()
+        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي، و{len(g)} رسمة، وشخصيات من القرآن: {'فيه' if c else 'مفيش'}")
+        sys.exit(0 if n or j or g or c else 1)
+    failed = daily() + drawings() + characters()
     if not n:
         sys.exit(1 if failed else 0)
     mod("dl", F / "daily.py").quran_file()
