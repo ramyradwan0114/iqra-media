@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """مصنع محتوى «اقرأ» (٢٤ ديسمبر ٢٠٢٦، رامي: «اللاب مايكنش ليه دور») — بيشتغل من .github/workflows/factory.yml.
 
-كل أسبوع (من الاتنين): حلقتين «أرقام من القرآن» من reels/_data/طابور_الحلقات.json:
+كل أسبوع (من الاتنين): حلقتين «أرقام من القرآن» — واحدة الأربع وواحدة الأحد — من reels/_data/طابور_الحلقات.json:
   1) عدّ الجذر من نص Quran.com ومطابقته ببيانات QUL — لو مش مطابق الحلقة بتقف «محتاج مراجعة» ومابتتنشرش
   2) تلاوة + رندر بالشيوخ الأربعة + أصوات الحركة (نفس سكربتات اللاب بالظبط)
   3) شيخ بالدور (الحصري/المنشاوي/عبد الباسط) ← صندوق النشر (outbox/queue_cloud.json + outbox/files)، والأربعة ← التطبيق (numbers/index.json)
@@ -35,6 +35,7 @@ TODAY = NOW.date().isoformat()
 WEEK = "{0}-W{1:02d}".format(*NOW.isocalendar())       # الأسبوع بيبدأ الاتنين
 START_WEEK = "2026-W53"                                # أول أسبوع للمصنع: الاتنين 28/12/2026
 PER_WEEK = 2
+NUMBERS_DAYS = {2: 1, 6: 2}                            # الأربع: لحد أول حلقة في الأسبوع، الأحد: التانية
 PLATFORMS = ("facebook", "instagram", "youtube", "drive")
 
 
@@ -65,7 +66,11 @@ def due():
         return min(int(force), 3)
     if WEEK < START_WEEK:
         return 0
-    return max(0, PER_WEEK - len(load(STATE, {}).get(WEEK, [])))
+    # رامي ٣١/١٢/٢٠٢٦: حلقة واحدة الأربع وواحدة الأحد (مش اتنين مع بعض)
+    if NOW.weekday() not in NUMBERS_DAYS:
+        return 0
+    done = len(load(STATE, {}).get(WEEK, []))
+    return min(1, max(0, NUMBERS_DAYS[NOW.weekday()] - done))
 
 
 def fetch(url, dst, least=8000):
