@@ -1289,7 +1289,9 @@
   "license": "Public domain",
   "licenseUrl": "",
   "source": "https://commons.wikimedia.org/wiki/File:W5_cropped.jpg",
-  "used": []
+  "used": [
+   "2026-12-31"
+  ]
  },
  {
   "file": "sky/NGC_6302_Hubble_2009_full.jpg",
