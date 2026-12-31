@@ -2,11 +2,11 @@ import * as T from 'three';
 import {LineSegments2} from 'three/examples/jsm/lines/LineSegments2.js';
 import {LineSegmentsGeometry} from 'three/examples/jsm/lines/LineSegmentsGeometry.js';
 import {LineMaterial} from 'three/examples/jsm/lines/LineMaterial.js';
-const W=1080,H=1920;
+const W=1080,H=1920,DPR=window.devicePixelRatio||1;
 export const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),pr=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,x)=>a+(b-a)*x;
 export const eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,ss=x=>x*x*(3-2*x),back=x=>1+2.5*Math.pow(x-1,3)+1.5*Math.pow(x-1,2);
 export const rnd=s=>{const x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x)};
-const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;document.getElementById('g').append(R.domElement);
+const R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(window.devicePixelRatio||1);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;document.getElementById('g').append(R.domElement);
 const S=new T.Scene(),C=new T.PerspectiveCamera(30,W/H,.02,60);
 // استوديو إضاءة: شرايط نور على خلفية غامقة (عشان الدهب يلمع)
 {const e=new T.Scene();e.background=new T.Color(0x0b1410);const bx=(x,y,z,w,h,c,i)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(i),side:2}));m.position.set(x,y,z);m.lookAt(0,0,0);e.add(m)};
@@ -17,10 +17,10 @@ const bin=async(n,A)=>new A(await(await fetch('d/'+n)).arrayBuffer());
 const L0=new T.Vector3(-.45,.75,.55).normalize();
 // ---------- خطوط سميكة ----------
 export class Lines{constructor(n,w=2.2,order=5){this.n=n;this.p=new Float32Array(n*6);this.c=new Float32Array(n*6);const g=this.g=new LineSegmentsGeometry();g.setPositions(this.p);g.setColors(this.c);
-  const mk=(lw,op,ad)=>{const m=new LineMaterial({linewidth:lw,vertexColors:true,transparent:true,opacity:op,blending:ad?T.AdditiveBlending:T.NormalBlending,depthWrite:false,toneMapped:false});m.resolution.set(W,H);const l=new LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=order;S.add(l);return l};
-  this.a=mk(w,.95,0);this.b=mk(w*4.2,.13,1);}
+  const mk=(lw,op,ad)=>{const m=new LineMaterial({linewidth:lw,vertexColors:true,transparent:true,opacity:op,blending:ad?T.AdditiveBlending:T.NormalBlending,depthWrite:false,toneMapped:false});m.resolution.set(W*DPR,H*DPR);const l=new LineSegments2(g,m);l.frustumCulled=false;l.renderOrder=order;S.add(l);return l};
+  this.a=mk(w*DPR,.95,0);this.b=mk(w*4.2*DPR,.13,1);}
  up(){const g=this.g;g.attributes.instanceStart.data.array.set(this.p);g.attributes.instanceStart.data.needsUpdate=true;g.attributes.instanceColorStart.data.array.set(this.c);g.attributes.instanceColorStart.data.needsUpdate=true}
- set(o,w){this.a.visible=this.b.visible=o>.003;this.a.material.opacity=.95*o;this.b.material.opacity=.13*o;if(w){this.a.material.linewidth=w;this.b.material.linewidth=w*4.2}}
+ set(o,w){this.a.visible=this.b.visible=o>.003;this.a.material.opacity=.95*o;this.b.material.opacity=.13*o;if(w){this.a.material.linewidth=w*DPR;this.b.material.linewidth=w*4.2*DPR}}
  seg(i,a,b,c,k=1){const p=this.p,q=this.c,j=i*6;p[j]=a[0];p[j+1]=a[1];p[j+2]=a[2];p[j+3]=b[0];p[j+4]=b[1];p[j+5]=b[2];q[j]=q[j+3]=c[0]*k;q[j+1]=q[j+4]=c[1]*k;q[j+2]=q[j+5]=c[2]*k}}
 const GOLD=[1,.72,.30],WARM=[1,.86,.55];
 // ---------- دهب بيظهر ويدوب ----------

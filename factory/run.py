@@ -278,10 +278,9 @@ def main():
     if "--due" in sys.argv:
         j = jobs()
         g = arts()
-        c = characters_due()
-        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي، و{len(g)} رسمة، وشخصيات من القرآن: {'فيه' if c else 'مفيش'}")
-        sys.exit(0 if n or j or g or c else 1)
-    failed = daily() + drawings() + characters()
+        print(f"{WEEK}: فاضل {n} حلقة أرقام، و{len(j)} ريل يومي، و{len(g)} رسمة")
+        sys.exit(0 if n or j or g else 1)
+    failed = daily() + drawings()   # شخصيات من القرآن ليها workflow لوحدها (characters.yml) علشان التصوير الطويل مايأخّرش الباقي
     if not n:
         sys.exit(1 if failed else 0)
     mod("dl", F / "daily.py").quran_file()

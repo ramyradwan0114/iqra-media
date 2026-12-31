@@ -37,7 +37,8 @@ NOW = dt.datetime.now(ZoneInfo("Africa/Cairo"))
 RECITERS = ["7", "2", "9", "6"]                 # 7 العفاسي (الأساسي)، 2 عبد الباسط، 9 المنشاوي، 6 الحصري
 VOICE, RATE = "ar-SA-HamedNeural", "-6%"
 A0, SR, PORT = .6, 48000, 8099
-FPS = int(os.environ.get("CHAR_FPS", "30"))
+FPS = int(os.environ.get("CHAR_FPS", "24"))
+DSF = float(os.environ.get("CHAR_DSF", "0.6667"))          # بيترسم 720×1280 بدل 1080×1920: أسرع حوالي 3 مرات
 MAX_MB = 19.0                                   # jsDelivr بيرفض الملفات اللي فوق 20 ميجا
 MOCK = os.environ.get("MOCK_AUDIO") == "1"
 WAQF = set(chr(c) for c in range(0x06D6, 0x06EE))
@@ -296,7 +297,7 @@ def _frames(a):
                            "-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p", str(tmp)], stdin=subprocess.PIPE)
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
-        g = b.new_page(viewport={"width": 1080, "height": 1920})
+        g = b.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=DSF)
         g.goto(f"http://localhost:{PORT}/{page}")
         g.evaluate('document.fonts.load("20px AQ").then(()=>document.fonts.load("700 20px C")).then(()=>document.fonts.load("20px C"))')
         g.wait_for_function("!!window.boot")
@@ -317,7 +318,7 @@ def shot(page, t, out, W, notext=True):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch(args=ARGS)
-        g = b.new_page(viewport={"width": 1080, "height": 1920})
+        g = b.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=DSF)
         g.goto(f"http://localhost:{PORT}/{page}")
         g.wait_for_function("!!window.boot")
         g.evaluate("boot()")
@@ -470,8 +471,9 @@ def build(cid, log=log):
     # الصورة 4:5 (الرمز بس)
     from PIL import Image
     im = Image.open(W / "thumb.png").convert("RGB")
+    k = im.width / 1080
     cy = int(os.environ.get("THUMB_CY", ep.get("thumb_cy", 1150)))
-    im.crop((0, cy - 675, 1080, cy + 675)).resize((864, 1080)).save(W / f"{cid}-{h}.jpg", quality=88)
+    im.crop((0, int((cy - 675) * k), im.width, int((cy + 675) * k))).resize((864, 1080)).save(W / f"{cid}-{h}.jpg", quality=88)
     return ep, vids, W / f"{cid}-{h}.jpg", D0, D
 
 
