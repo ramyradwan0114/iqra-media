@@ -1,0 +1,155 @@
+{
+ "items": [
+  {
+   "id": "nuh",
+   "name": "",
+   "symbol": "السفينة",
+   "opening": "11:41",
+   "date": "2026-12-31",
+   "scenes": [
+    {
+     "title": "دعوةٌ طويلة",
+     "key": "29:14",
+     "from": 5,
+     "to": 11
+    },
+    {
+     "title": "صُنِعت بوحيٍ من الله",
+     "key": "11:37",
+     "from": 0,
+     "to": 3
+    },
+    {
+     "title": "من كلٍّ زوجين",
+     "key": "11:40",
+     "from": 6,
+     "to": 12
+    },
+    {
+     "title": "الطوفان",
+     "key": "54:11",
+     "from": 0,
+     "to": 4
+    },
+    {
+     "title": "الطوفان",
+     "key": "54:12",
+     "from": 0,
+     "to": 2
+    },
+    {
+     "title": "موجٌ كالجبال",
+     "key": "11:42",
+     "from": 0,
+     "to": 5
+    },
+    {
+     "title": "على الجوديّ",
+     "key": "11:44",
+     "from": 6,
+     "to": 12
+    }
+   ],
+   "videos": {
+    "7": "characters/nuh-c19f72.mp4",
+    "2": "characters/nuh-r2-c19f72.mp4",
+    "9": "characters/nuh-r9-c19f72.mp4",
+    "6": "characters/nuh-r6-c19f72.mp4"
+   },
+   "thumb": "characters/nuh-c19f72.jpg",
+   "tr": {
+    "en": {
+     "name": "",
+     "symbol": "The Ark",
+     "titles": [
+      "A long call",
+      "Built by God's revelation",
+      "Of every kind, two",
+      "The flood",
+      "The flood",
+      "Waves like mountains",
+      "Upon al-Judi"
+     ]
+    },
+    "fr": {
+     "name": "",
+     "symbol": "L'Arche",
+     "titles": [
+      "Un long appel",
+      "Construite par la révélation de Dieu",
+      "De chaque espèce, deux",
+      "Le déluge",
+      "Le déluge",
+      "Des vagues comme des montagnes",
+      "Sur le mont al-Joudi"
+     ]
+    },
+    "id": {
+     "name": "",
+     "symbol": "Bahtera",
+     "titles": [
+      "Seruan yang panjang",
+      "Dibuat dengan wahyu Allah",
+      "Dari setiap jenis sepasang",
+      "Banjir besar",
+      "Banjir besar",
+      "Ombak laksana gunung",
+      "Di atas Bukit Judi"
+     ]
+    },
+    "tr": {
+     "name": "",
+     "symbol": "Gemi",
+     "titles": [
+      "Uzun bir davet",
+      "Allah'ın vahyiyle yapıldı",
+      "Her cinsten bir çift",
+      "Tufan",
+      "Tufan",
+      "Dağlar gibi dalgalar",
+      "Cudi Dağı'nın üzerinde"
+     ]
+    },
+    "ur": {
+     "name": "",
+     "symbol": "کشتی",
+     "titles": [
+      "ایک طویل دعوت",
+      "اللہ کی وحی سے بنی",
+      "ہر قسم کا ایک جوڑا",
+      "طوفان",
+      "طوفان",
+      "پہاڑوں جیسی موجیں",
+      "جودی پر"
+     ]
+    },
+    "bn": {
+     "name": "",
+     "symbol": "নৌকা",
+     "titles": [
+      "দীর্ঘ আহ্বান",
+      "আল্লাহর ওহিতে নির্মিত",
+      "প্রত্যেক প্রজাতির এক জোড়া",
+      "মহাপ্লাবন",
+      "মহাপ্লাবন",
+      "পাহাড়সম ঢেউ",
+      "জুদি পর্বতের উপর"
+     ]
+    },
+    "hi": {
+     "name": "",
+     "symbol": "नाव",
+     "titles": [
+      "एक लंबा आह्वान",
+      "अल्लाह की वह्य से बनी",
+      "हर प्रकार का एक जोड़ा",
+      "महाप्रलय",
+      "महाप्रलय",
+      "पहाड़ों जैसी लहरें",
+      "जूदी पर्वत पर"
+     ]
+    }
+   }
+  }
+ ]
+}
