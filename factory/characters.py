@@ -39,6 +39,7 @@ VOICE, RATE = "ar-SA-HamedNeural", "-6%"
 A0, SR, PORT = .6, 48000, 8099
 FPS = int(os.environ.get("CHAR_FPS", "24"))
 DSF = float(os.environ.get("CHAR_DSF", "0.6667"))          # بيترسم 720×1280 بدل 1080×1920: أسرع حوالي 3 مرات
+CHUNK = 96                                      # صور في كل جزء تصوير
 MAX_MB = 19.0                                   # jsDelivr بيرفض الملفات اللي فوق 20 ميجا
 MOCK = os.environ.get("MOCK_AUDIO") == "1"
 WAQF = set(chr(c) for c in range(0x06D6, 0x06EE))
@@ -347,7 +348,8 @@ def surah_names():
 AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
-def build(cid, log=log):
+def prep(cid, log=log):
+    """الصوت والمدد والصفحات والنحت. بيكتب كل حاجة في W/state.json علشان التصوير يتقسم على كذا سيرفر."""
     ep_dir = CH / cid
     ep = load(ep_dir / "episode.json", None)
     if not ep or ep.get("id") != cid:
@@ -367,7 +369,7 @@ def build(cid, log=log):
         ks = [k for k, _, _ in f]
         ep["_fref"].append(ref(ks[0]) if len(ks) == 1 else f"{names[int(ks[0].split(':')[0])]} " + "–".join(k.split(":")[1].translate(AR) for k in ks)
                            if len({k.split(':')[0] for k in ks}) == 1 else " · ".join(ref(k) for k in ks))
-    W = Path(os.environ.get("CHAR_WORK", "/tmp")) / f"char-{cid}"
+    W = work()
     W.mkdir(parents=True, exist_ok=True)
     for x in ("lib", "f"):
         shutil.rmtree(W / x, ignore_errors=True)
@@ -413,27 +415,73 @@ def build(cid, log=log):
         Br = [D0[r]] + B0[1:-1] + [D[-1]]
         page(W, f"p{r}.html", ep, Dr, Br, op[r][1], ayah)
 
+    for (r, i), x in rec.items():
+        np.save(W / "q" / f"rec-{r}-{i}.npy", x.astype(np.float32))
+    for i, x in voice.items():
+        np.save(W / "q" / f"voice-{i}.npy", x.astype(np.float32))
+    shutil.rmtree(W / "voice", ignore_errors=True)
+    if (ep_dir / "voice").exists():
+        shutil.copytree(ep_dir / "voice", W / "voice")
+    jobs, first = [], RECITERS[0]
+    for r in RECITERS:
+        ST = np.concatenate([[0], np.cumsum([D0[r]] + D[1:])])
+        fr = [round(x * FPS) for x in ST]
+        for i in (range(len(fr) - 1) if r == first else [0]):
+            a, b = fr[i], fr[i + 1]
+            n = max(1, round((b - a) / CHUNK))
+            cuts = [a + (b - a) * k // n for k in range(n + 1)]
+            jobs += [[f"p{r}.html", f"{r}-{i}-{k:02d}", cuts[k], cuts[k + 1]] for k in range(n)]
+    save(W / "state.json", {"cid": cid, "ep": ep, "nar": nar, "D": D, "D0": D0, "nS": nS, "seg": {r: op[r][1] for r in RECITERS},
+                            "lead": {i: lead(i) for i in range(1, nS + 2)}, "jobs": jobs, "thumb_t": D0[first] - .7})
+    log(f"   🧩 {len(jobs)} جزء تصوير ({sum(j[3] - j[2] for j in jobs)} صورة)")
+    return W
+
+
+def work():
+    return Path(os.environ.get("CHAR_WORK", "/tmp")) / "char-work"
+
+
+def render(k=0, n=1, log=log):
+    """سيرفر رقم k من n: بيصوّر نصيبه من الأجزاء (متوزعة بالتساوي بعدد الصور)."""
+    W = work()
+    st = load(W / "state.json", None)
+    load_ = [0] * n
+    mine = []
+    for j in sorted(st["jobs"], key=lambda j: j[2] - j[3]):
+        s_ = min(range(n), key=lambda x: load_[x])
+        load_[s_] += j[3] - j[2]
+        if s_ == k:
+            mine.append(tuple(j) + (W,))
+    mine = [j for j in mine if not (W / f"part-{j[1]}.mp4").exists()]
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT)], cwd=W, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         time.sleep(1.5)
-        jobs, first = [], RECITERS[0]
-        for r in RECITERS:
-            ST = np.concatenate([[0], np.cumsum([D0[r]] + D[1:])])
-            fr = [round(x * FPS) for x in ST]
-            for i in (range(len(fr) - 1) if r == first else [0]):
-                h = (fr[i] + fr[i + 1]) // 2
-                jobs += [(f"p{r}.html", f"{r}-{i}a", fr[i], h, W), (f"p{r}.html", f"{r}-{i}b", h, fr[i + 1], W)]
-        jobs = [j for j in jobs if not (W / f"part-{j[1]}.mp4").exists() or os.environ.get("CHAR_RERENDER")]
         t0 = time.time()
         with Pool(int(os.environ.get("CHAR_PROCS", "4"))) as p:
-            for k in p.imap_unordered(_frames, jobs):
+            for _ in p.imap_unordered(_frames, mine):
                 pass
-        log(f"   🎬 الرندر خلص في {int(time.time() - t0) // 60} دقيقة")
-        shot(f"p{first}.html", D0[first] - .7, W / "thumb.png", W)
+        log(f"   🎬 سيرفر {k + 1}/{n}: {len(mine)} جزء في {int(time.time() - t0) // 60} دقيقة")
+        if k == 0:
+            shot(st["jobs"][0][0], st["thumb_t"], W / "thumb.png", W)
     finally:
         srv.terminate()
 
-    # الصوت والفيديو لكل شيخ
+
+def finish(log=log):
+    """الصوت والفيديو لكل شيخ من الأجزاء اللي اتصوّرت."""
+    W = work()
+    st = load(W / "state.json", None)
+    cid, ep, nar, D, D0, nS = st["cid"], st["ep"], st["nar"], st["D"], st["D0"], st["nS"]
+    ep_dir, first = CH / cid, RECITERS[0]
+    miss = [j[1] for j in st["jobs"] if not (W / f"part-{j[1]}.mp4").exists()]
+    if miss:
+        raise RuntimeError(f"أجزاء تصوير ناقصة: {', '.join(miss[:6])}")
+    op = {r: (pcm(W / "q" / f"open-{r}.wav"), st["seg"][r]) for r in RECITERS}
+    rec = {(r, i): np.load(W / "q" / f"rec-{r}-{i}.npy").astype(float) for r in RECITERS for i in range(1, nS + 1)}
+    voice = {int(p.stem.split("-")[1]): np.load(p).astype(float) for p in (W / "q").glob("voice-*.npy")}
+    lead = lambda i: st["lead"][str(i)]
+    if (W / "voice").exists():
+        shutil.copytree(W / "voice", ep_dir / "voice", dirs_exist_ok=True)
     vids, h = {}, hashlib.sha1(json.dumps([ep, nar, D], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:6]
     for r in RECITERS:
         Dr = [D0[r]] + D[1:]
@@ -449,7 +497,8 @@ def build(cid, log=log):
             if i <= nS:
                 m.speech(rec[(r, i)], m.ST[i] + lead(i), .86, 0)
         m.finish(W / f"a{r}.m4a")
-        parts = [f"part-{r}-0a.mp4", f"part-{r}-0b.mp4"] + [f"part-{first}-{i}{x}.mp4" for i in range(1, len(Dr)) for x in "ab"]
+        parts = sorted(j[1] for j in st["jobs"] if j[1].startswith(f"{r}-0-")) + [j[1] for j in st["jobs"] if j[1].startswith(f"{first}-") and not j[1].startswith(f"{first}-0-")]
+        parts = [f"part-{p}.mp4" for p in parts]
         (W / f"list{r}.txt").write_text("".join(f"file '{p}'\n" for p in parts))
         sh(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-i", f"list{r}.txt", "-i", f"a{r}.m4a", "-map", "0:v", "-map", "1:a", "-c", "copy", "-shortest", f"raw{r}.mp4"], cwd=W)
         total = sum(Dr)
@@ -474,7 +523,9 @@ def build(cid, log=log):
     k = im.width / 1080
     cy = int(os.environ.get("THUMB_CY", ep.get("thumb_cy", 1150)))
     im.crop((0, int((cy - 675) * k), im.width, int((cy + 675) * k))).resize((864, 1080)).save(W / f"{cid}-{h}.jpg", quality=88)
-    return ep, vids, W / f"{cid}-{h}.jpg", D0, D
+    return cid, ep, vids, W / f"{cid}-{h}.jpg"
+
+
 
 
 def publish(cid, ep, vids, thumb, preview, log=log):
@@ -516,32 +567,68 @@ def todo():
     return out
 
 
-def main():
-    if "--due" in sys.argv:
-        sys.exit(0 if todo() else 1)
-    only = [a for a in sys.argv[1:] if not a.startswith("-")]
+def record(cid, h, fn):
+    done = load(DONE, {})
+    old = done.get(cid, {})
+    rec = {"sha": h, "tries": (old.get("tries", 0) if old.get("sha") == h else 0) + 1, "at": NOW.isoformat(timespec="minutes")}
     bad = 0
-    for cid, h in todo():
-        if only and cid not in only:
-            continue
-        done = load(DONE, {})
-        old = done.get(cid, {})
-        rec = {"sha": h, "tries": (old.get("tries", 0) if old.get("sha") == h else 0) + 1, "at": NOW.isoformat(timespec="minutes")}
-        log(f"📖 شخصيات من القرآن: {cid}")
-        try:
-            ep, vids, thumb, _, _ = build(cid)
+    try:
+        rec.update(fn() or {})
+        rec["ok"] = True
+    except (Reject, KeyError, ValueError) as e:
+        bad, rec["reject"] = 1, f"{type(e).__name__}: {e}"[:1200]
+        log(f"   🔴 وقفت: {rec['reject']}")
+    except Exception as e:
+        bad, rec["error"] = 1, str(e)[-600:]
+        log(f"   ❌ {str(e)[-500:]}")
+    done[cid] = rec
+    save(DONE, done)
+    return bad
+
+
+def main():
+    """--due | --prep | --render K N | --finish | [من غير حاجة: الكل على جهاز واحد]"""
+    a = sys.argv[1:]
+    if "--due" in a:
+        sys.exit(0 if todo() else 1)
+    if "--render" in a:
+        i = a.index("--render")
+        render(int(a[i + 1]), int(a[i + 2]))
+        return
+    if "--finish" in a:
+        st = load(work() / "state.json", None)
+        if not st:
+            sys.exit(1)                                  # التجهيز فشل واتسجّل قبل كده
+        h = dict(todo()).get(st["cid"], "")
+
+        def fn():
+            cid, ep, vids, thumb = finish()
             publish(cid, ep, vids, thumb, bool(ep.get("preview")))
-            rec["ok"] = True
-            rec["preview"] = bool(ep.get("preview"))
-        except (Reject, KeyError, ValueError) as e:
-            bad, rec["reject"] = bad + 1, f"{type(e).__name__}: {e}"[:1200]
-            log(f"   🔴 وقفت: {rec['reject']}")
-        except Exception as e:
-            bad, rec["error"] = bad + 1, str(e)[-600:]
-            log(f"   ❌ {str(e)[-500:]}")
-        done[cid] = rec
-        save(DONE, done)
-    sys.exit(1 if bad else 0)
+            return {"preview": bool(ep.get("preview"))}
+        sys.exit(record(st["cid"], h, fn))
+    t = todo()
+    if not t:
+        return
+    cid, h = t[0]                                        # حلقة واحدة في كل تشغيلة
+    log(f"📖 شخصيات من القرآن: {cid}")
+    if "--prep" in a:
+        shutil.rmtree(work(), ignore_errors=True)
+        try:
+            prep(cid)
+        except Exception:
+            record(cid, h, lambda: (_ for _ in ()).throw(sys.exc_info()[1]))
+            shutil.rmtree(work(), ignore_errors=True)
+            sys.exit(1)
+        return
+
+    def full():
+        shutil.rmtree(work(), ignore_errors=True)
+        prep(cid)
+        render(0, 1)
+        c, ep, vids, thumb = finish()
+        publish(c, ep, vids, thumb, bool(ep.get("preview")))
+        return {"preview": bool(ep.get("preview"))}
+    sys.exit(record(cid, h, full))
 
 
 if __name__ == "__main__":
