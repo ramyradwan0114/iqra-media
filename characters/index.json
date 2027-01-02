@@ -2,7 +2,7 @@
  "items": [
   {
    "id": "nuh",
-   "name": "",
+   "name": "نوح",
    "symbol": "السفينة",
    "opening": "11:41",
    "date": "2026-12-31",
@@ -59,7 +59,7 @@
    "thumb": "characters/nuh-c19f72.jpg",
    "tr": {
     "en": {
-     "name": "",
+     "name": "Nuh",
      "symbol": "The Ark",
      "titles": [
       "A long call",
@@ -72,7 +72,7 @@
      ]
     },
     "fr": {
-     "name": "",
+     "name": "Nûh",
      "symbol": "L'Arche",
      "titles": [
       "Un long appel",
@@ -85,7 +85,7 @@
      ]
     },
     "id": {
-     "name": "",
+     "name": "Nuh",
      "symbol": "Bahtera",
      "titles": [
       "Seruan yang panjang",
@@ -98,7 +98,7 @@
      ]
     },
     "tr": {
-     "name": "",
+     "name": "Nûh",
      "symbol": "Gemi",
      "titles": [
       "Uzun bir davet",
@@ -111,7 +111,7 @@
      ]
     },
     "ur": {
-     "name": "",
+     "name": "نوح",
      "symbol": "کشتی",
      "titles": [
       "ایک طویل دعوت",
@@ -124,7 +124,7 @@
      ]
     },
     "bn": {
-     "name": "",
+     "name": "নূহ",
      "symbol": "নৌকা",
      "titles": [
       "দীর্ঘ আহ্বান",
@@ -137,7 +137,7 @@
      ]
     },
     "hi": {
-     "name": "",
+     "name": "नूह",
      "symbol": "नाव",
      "titles": [
       "एक लंबा आह्वान",

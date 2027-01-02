@@ -541,7 +541,11 @@ def publish(cid, ep, vids, thumb, preview, log=log):
         log(f"   👀 تجربة في factory/preview ومادخلتش التطبيق")
         return
     rel = lambda p: f"characters/{p.name}"
-    item = {"id": cid, "name": ep.get("name", ""), "symbol": ep["symbol"], "opening": ep["opening"], "date": ep["date"],
+    # الاسم لازم: نسخ التطبيق لحد 4.36 كود 79 بتخفي أي حلقة من غير اسم (حصلت مع نوح)
+    name_ar = (ep.get("name") or {"nuh": "نوح"}.get(cid, "")).strip()
+    if not name_ar:
+        raise RuntimeError(f"الحلقة {cid} من غير name في episode.json")
+    item = {"id": cid, "name": name_ar, "symbol": ep["symbol"], "opening": ep["opening"], "date": ep["date"],
             "scenes": [{"title": ep["titles"][i], "key": k, "from": a, "to": b} for i in range(1, len(ep["frags"])) for k, a, b in ep["frags"][i]],
             "videos": {r: rel(o) for r, (o, _) in vids.items()}, "thumb": rel(thumb), "tr": ep.get("tr", {})}
     # titles في الترجمة بترتيب scenes: المشهد اللي فيه أكتر من آية بيتكرر عنوانه
