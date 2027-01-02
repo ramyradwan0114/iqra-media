@@ -698,5 +698,25 @@
    "id": "1d7kcirmm-hqEuX6dCoDAN0Qg-Btuu8pc",
    "at": "2027-01-02T16:42+02:00"
   }
+ },
+ "e74e8f7baf02": {
+  "topic": "ريل يومي 2027-01-02",
+  "kind": "daily",
+  "facebook": {
+   "id": "1722954299507551",
+   "at": "2027-01-02T18:53+02:00"
+  },
+  "instagram": {
+   "id": "17975107748964208",
+   "at": "2027-01-02T18:53+02:00"
+  },
+  "youtube": {
+   "id": "JP7gYOFedVM",
+   "at": "2027-01-02T18:53+02:00"
+  },
+  "drive": {
+   "id": "1EM5FaZ11U0TIYSjTIqwWo-TYJnwR-Dwr",
+   "at": "2027-01-02T18:53+02:00"
+  }
  }
 }
